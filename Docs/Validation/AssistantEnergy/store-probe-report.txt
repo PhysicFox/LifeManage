@@ -1,0 +1,13 @@
+SELFTEST START MyDays
+PASS 跨领域服药操作被拒绝
+PASS 错误模型输出没有写服药记录
+PASS 仅生成预览不改日程
+PASS 重复课程仅跳过原来这次并生成调课
+PASS 下周课程时间保留
+PASS 调课时间与未修改字段正确保存
+PASS 成功回执来自真实保存
+PASS 过期预览不覆盖新改动
+PASS 明确确认后才保存对应服药时点
+PASS 重复确认不重复写入
+PASS 历史参考值在 SwiftData 保存并读回
+SELFTEST DONE

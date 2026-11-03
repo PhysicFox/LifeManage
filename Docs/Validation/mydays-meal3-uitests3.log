@@ -1,0 +1,990 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project LifeManager.xcodeproj -scheme LifeManager -destination "platform=iOS Simulator,id=2019E008-15D5-4405-994A-225A65D4D9D0" -derivedDataPath /tmp/MyDaysBuild CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- -parallel-testing-enabled NO -resultBundlePath /tmp/MyDaysMeal3UITests3.xcresult "-only-testing:LifeManagerUITests/LifeManagerUITests/testPairedMealPhotosPriceAndCachePreservation" "-only-testing:LifeManagerUITests/LifeManagerUITests/testScheduleAITextRefinement" "-only-testing:LifeManagerUITests/LifeManagerUITests/testPhotoDeleteAndMealDeleteRemainResponsive" test
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = -
+    CODE_SIGNING_ALLOWED = YES
+
+Writing result bundle at path:
+	/tmp/MyDaysMeal3UITests3.xcresult
+
+note: Using codesigning identity override: -
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'LifeManagerUITests' in project 'LifeManager'
+        ➜ Explicit dependency on target 'LifeManager' in project 'LifeManager'
+    Target 'LifeManager' in project 'LifeManager' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+Build description signature: de3afd0f74ec2ec58cd1cdf87a52ccde
+Build description path: /tmp/MyDaysBuild/Build/Intermediates.noindex/XCBuildData/de3afd0f74ec2ec58cd1cdf87a52ccde.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk /tmp/MyDaysBuild/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-6cfe768891a92b912361537c460fe42b.sdkstatcache
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -o /tmp/MyDaysBuild/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-6cfe768891a92b912361537c460fe42b.sdkstatcache
+
+SwiftDriver LifeManager normal arm64 com.apple.xcode.tools.swift.compiler (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name LifeManager -Onone @/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/MyDaysBuild/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -F /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -emit-localized-strings -emit-localized-strings-path /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64 -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/MyDaysBuild/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-6cfe768891a92b912361537c460fe42b.sdkstatcache -output-file-map /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/MyDaysBuild/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -sdk-module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/MyDaysBuild/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-generated-files.hmap -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-own-target-headers.hmap -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-project-headers.hmap -Xcc -I/tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/DerivedSources-normal/arm64 -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/DerivedSources/arm64 -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager-Swift.h -working-directory /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays -experimental-emit-module-separately -disable-cmo
+
+ProcessInfoPlistFile /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/Info.plist /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/empty-LifeManager.plist (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    builtin-infoPlistUtility /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/empty-LifeManager.plist -producttype com.apple.product-type.application -genpkginfo /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/assetcatalog_generated_info.plist -o /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/Info.plist
+
+SwiftCompile normal arm64 Compiling\ AddMealView.swift /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Views/Diet/AddMealView.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftCompile normal arm64 /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Views/Diet/AddMealView.swift (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+
+SwiftCompile normal arm64 Compiling\ MealLocationService.swift /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Services/MealLocationService.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftCompile normal arm64 /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Services/MealLocationService.swift (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+
+SwiftCompile normal arm64 Compiling\ MealFeatureProbe.swift /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Support/MealFeatureProbe.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftCompile normal arm64 /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Support/MealFeatureProbe.swift (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+
+SwiftCompile normal arm64 Compiling\ StorageMaintenance.swift /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Support/StorageMaintenance.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftCompile normal arm64 /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Support/StorageMaintenance.swift (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ LifeManager (in target 'LifeManager' from project 'LifeManager')
+
+EmitSwiftModule normal arm64 (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+
+SwiftCompile normal arm64 Compiling\ MealPhotoInput.swift /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Views/Diet/MealPhotoInput.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftCompile normal arm64 /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Views/Diet/MealPhotoInput.swift (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+
+SwiftCompile normal arm64 Compiling\ ScheduleSheets.swift /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Views/Schedule/ScheduleSheets.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftCompile normal arm64 /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Views/Schedule/ScheduleSheets.swift (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+
+SwiftCompile normal arm64 Compiling\ StorageSettingsView.swift /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Views/Settings/StorageSettingsView.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftCompile normal arm64 /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Views/Settings/StorageSettingsView.swift (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling StorageMaintenance.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftCompile normal arm64 Compiling\ SettingsView.swift /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Views/Settings/SettingsView.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftCompile normal arm64 /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Views/Settings/SettingsView.swift (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling MealLocationService.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftDriverJobDiscovery normal arm64 Compiling StorageSettingsView.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftDriverJobDiscovery normal arm64 Compiling MealPhotoInput.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftDriverJobDiscovery normal arm64 Compiling MealFeatureProbe.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftDriverJobDiscovery normal arm64 Compiling ScheduleSheets.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftDriverJobDiscovery normal arm64 Compiling SettingsView.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for LifeManager (in target 'LifeManager' from project 'LifeManager')
+
+SwiftDriver\ Compilation\ Requirements LifeManager normal arm64 com.apple.xcode.tools.swift.compiler (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name LifeManager -Onone @/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/MyDaysBuild/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -F /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -emit-localized-strings -emit-localized-strings-path /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64 -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/MyDaysBuild/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-6cfe768891a92b912361537c460fe42b.sdkstatcache -output-file-map /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/MyDaysBuild/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -sdk-module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/MyDaysBuild/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-generated-files.hmap -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-own-target-headers.hmap -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-project-headers.hmap -Xcc -I/tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/DerivedSources-normal/arm64 -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/DerivedSources/arm64 -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager-Swift.h -working-directory /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays -experimental-emit-module-separately -disable-cmo
+
+Copy /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.swiftmodule/arm64-apple-ios-simulator.swiftmodule /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager.swiftmodule (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager.swiftmodule /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager.abi.json (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager.abi.json /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager.swiftsourceinfo (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager.swiftsourceinfo /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriver LifeManagerUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'LifeManagerUITests' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name LifeManagerUITests -Onone @/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/MyDaysBuild/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/MyDaysBuild/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-6cfe768891a92b912361537c460fe42b.sdkstatcache -output-file-map /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/MyDaysBuild/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -sdk-module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/MyDaysBuild/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/LifeManagerUITests-generated-files.hmap -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/LifeManagerUITests-own-target-headers.hmap -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/LifeManagerUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/LifeManagerUITests-project-headers.hmap -Xcc -I/tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/DerivedSources/arm64 -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests-Swift.h -working-directory /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling AddMealView.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftCompile normal arm64 Compiling\ DietView.swift /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Views/Diet/DietView.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftCompile normal arm64 /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManager/Views/Diet/DietView.swift (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ LifeManagerUITests (in target 'LifeManagerUITests' from project 'LifeManager')
+
+SwiftCompile normal arm64 /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManagerUITests/LifeManagerUITests.swift (in target 'LifeManagerUITests' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+
+SwiftCompile normal arm64 Compiling\ LifeManagerUITests.swift /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManagerUITests/LifeManagerUITests.swift (in target 'LifeManagerUITests' from project 'LifeManager')
+
+SwiftCompile normal arm64 /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays/LifeManagerUITests/LifeManagerUITests.swift (in target 'LifeManagerUITests' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for LifeManagerUITests (in target 'LifeManagerUITests' from project 'LifeManager')
+
+SwiftDriver\ Compilation\ Requirements LifeManagerUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'LifeManagerUITests' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name LifeManagerUITests -Onone @/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/MyDaysBuild/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/MyDaysBuild/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-6cfe768891a92b912361537c460fe42b.sdkstatcache -output-file-map /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/MyDaysBuild/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -sdk-module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/MyDaysBuild/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/LifeManagerUITests-generated-files.hmap -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/LifeManagerUITests-own-target-headers.hmap -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/LifeManagerUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/LifeManagerUITests-project-headers.hmap -Xcc -I/tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/DerivedSources/arm64 -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests-Swift.h -working-directory /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays -experimental-emit-module-separately -disable-cmo
+
+Copy /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests.abi.json (in target 'LifeManagerUITests' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests.abi.json /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests.swiftsourceinfo (in target 'LifeManagerUITests' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests.swiftsourceinfo /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling LifeManagerUITests.swift (in target 'LifeManagerUITests' from project 'LifeManager')
+
+SwiftDriver\ Compilation LifeManagerUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'LifeManagerUITests' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name LifeManagerUITests -Onone @/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/MyDaysBuild/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/MyDaysBuild/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-6cfe768891a92b912361537c460fe42b.sdkstatcache -output-file-map /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/MyDaysBuild/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -sdk-module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/MyDaysBuild/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/LifeManagerUITests-generated-files.hmap -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/LifeManagerUITests-own-target-headers.hmap -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/LifeManagerUITests-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/LifeManagerUITests-project-headers.hmap -Xcc -I/tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/DerivedSources-normal/arm64 -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/DerivedSources/arm64 -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests-Swift.h -working-directory /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling DietView.swift (in target 'LifeManager' from project 'LifeManager')
+
+SwiftDriver\ Compilation LifeManager normal arm64 com.apple.xcode.tools.swift.compiler (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name LifeManager -Onone @/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /tmp/MyDaysBuild/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -F /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -emit-localized-strings -emit-localized-strings-path /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64 -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/MyDaysBuild/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-6cfe768891a92b912361537c460fe42b.sdkstatcache -output-file-map /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/MyDaysBuild/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -sdk-module-cache-path /tmp/MyDaysBuild/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager.swiftmodule -validate-clang-modules-once -clang-build-session-file /tmp/MyDaysBuild/ModuleCache.noindex/Session.modulevalidation -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-generated-files.hmap -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-own-target-headers.hmap -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-project-headers.hmap -Xcc -I/tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/DerivedSources-normal/arm64 -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/DerivedSources/arm64 -Xcc -I/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager-Swift.h -working-directory /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays -experimental-emit-module-separately -disable-cmo
+
+Ld /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/LifeManager.debug.dylib normal (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/tmp/MyDaysBuild/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -F/tmp/MyDaysBuild/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -filelist /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager.LinkFileList -install_name @rpath/LifeManager.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -debug_variant -Xlinker -dependency_info -Xlinker /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager_dependency_info.dat -fobjc-link-runtime -fprofile-instr-generate -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager.swiftmodule @/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager-linker-args.resp -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -Xlinker -no_adhoc_codesign -o /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/LifeManager.debug.dylib
+
+ConstructStubExecutorLinkFileList /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-ExecutorLinkFileList-normal-arm64.txt (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    construct-stub-executor-link-file-list /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/LifeManager.debug.dylib /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'LifeManager' from project 'LifeManager')
+
+GenerateDSYMFile /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app.dSYM /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/LifeManager.debug.dylib (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/LifeManager.debug.dylib -o /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app.dSYM
+
+Ld /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/LifeManager normal (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -F/tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -debug_variant -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager-ExecutorLinkFileList-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager.app-Simulated.xcent.der /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/LifeManager.debug.dylib -Xlinker -no_adhoc_codesign -o /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/LifeManager
+
+GenerateDSYMFile /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app.dSYM /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/LifeManager (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil -q /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/LifeManager -o /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app.dSYM
+
+ExtractAppIntentsMetadata (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name LifeManager --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.avakw1.lifemanager --output /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app --target-triple arm64-apple-ios17.0-simulator --binary-file /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/LifeManager --dependency-file /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager_dependency_info.dat --stringsdata-file /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager.SwiftFileList --metadata-file-list /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager.DependencyMetadataFileList --static-metadata-file-list /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/Objects-normal/arm64/LifeManager.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-11-03 12:54:17.181 appintentsmetadataprocessor[83908:7268736] Starting appintentsmetadataprocessor export
+2026-11-03 12:54:17.185 appintentsmetadataprocessor[83908:7268736] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/LifeManager.debug.dylib --scan-folder /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/Frameworks --scan-folder /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/PlugIns --scan-folder /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/SystemExtensions --scan-folder /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+CodeSign /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/LifeManager.debug.dylib (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/LifeManager.debug.dylib
+
+CodeSign /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/__preview.dylib (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/__preview.dylib
+/tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app/__preview.dylib: replacing existing signature
+
+CodeSign /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManager.build/LifeManager.app.xcent --timestamp\=none --generate-entitlement-der /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app
+
+Validate /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app (in target 'LifeManager' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    builtin-validationUtility /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManager.app -shallow-bundle -infoplist-subpath Info.plist
+
+ProcessInfoPlistFile /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest/Info.plist /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/empty-LifeManagerUITests.plist (in target 'LifeManagerUITests' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    builtin-infoPlistUtility /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/empty-LifeManagerUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/ProductTypeInfoPlistAdditions.plist -o /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest/Info.plist
+
+Ld /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest/LifeManagerUITests normal (in target 'LifeManagerUITests' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/tmp/MyDaysBuild/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/tmp/MyDaysBuild/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -filelist /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -debug_variant -Xlinker -dependency_info -Xlinker /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests_dependency_info.dat -fobjc-link-runtime -fprofile-instr-generate -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests.swiftmodule @/tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests-linker-args.resp -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/LifeManagerUITests.xctest-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/LifeManagerUITests.xctest-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest/LifeManagerUITests
+
+GenerateDSYMFile /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest.dSYM /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest/LifeManagerUITests (in target 'LifeManagerUITests' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest/LifeManagerUITests -o /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest.dSYM
+
+CopySwiftLibs /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest (in target 'LifeManagerUITests' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest/LifeManagerUITests --scan-folder /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest/Frameworks --scan-folder /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest/PlugIns --scan-folder /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest/SystemExtensions --scan-folder /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'LifeManagerUITests' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name LifeManagerUITests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.avakw1.lifemanager.UITests --output /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest/LifeManagerUITests --dependency-file /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests_dependency_info.dat --stringsdata-file /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests.SwiftFileList --metadata-file-list /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/LifeManagerUITests.DependencyMetadataFileList --static-metadata-file-list /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/LifeManagerUITests.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/MyDaysBuild/Build/Intermediates.noindex/LifeManager.build/Debug-iphonesimulator/LifeManagerUITests.build/Objects-normal/arm64/LifeManagerUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-11-03 12:54:17.505 appintentsmetadataprocessor[83915:7268774] Starting appintentsmetadataprocessor export
+2026-11-03 12:54:17.506 appintentsmetadataprocessor[83915:7268774] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CodeSign /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest (in target 'LifeManagerUITests' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app/PlugIns/LifeManagerUITests.xctest
+
+CodeSign /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app (in target 'LifeManagerUITests' from project 'LifeManager')
+    cd /Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app
+/tmp/MyDaysBuild/Build/Products/Debug-iphonesimulator/LifeManagerUITests-Runner.app: replacing existing signature
+
+2026-11-03 12:54:31.746260+0800 LifeManagerUITests-Runner[84123:7271104] [Default] Running tests...
+objc[84123]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106978310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x105780398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-11-03 12:54:34.394.
+Test Suite 'LifeManagerUITests.xctest' started at 2026-11-03 12:54:34.394.
+Test Suite 'LifeManagerUITests' started at 2026-11-03 12:54:34.394.
+Test Case '-[LifeManagerUITests.LifeManagerUITests testPairedMealPhotosPriceAndCachePreservation]' started.
+    t =     0.00s Start Test at 2026-11-03 12:54:34.395
+    t =     0.20s Set Up
+    t =     0.21s Open com.avakw1.lifemanager
+    t =     0.21s     Launch com.avakw1.lifemanager
+2026-11-03 12:54:34.866 xcodebuild[83869:7268457] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-11-03 12:54:34.866 xcodebuild[83869:7268457] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.30s         Setting up automation session
+    t =     1.88s         Wait for com.avakw1.lifemanager to idle
+    t =     3.75s Waiting 8.0s for "添加饮食记录" Button to exist
+    t =     4.79s     Checking `Expect predicate `existsNoRetry == 1` for object "添加饮食记录" Button`
+    t =     4.79s         Checking existence of `"添加饮食记录" Button`
+    t =     4.92s Tap "添加饮食记录" Button
+    t =     4.92s     Wait for com.avakw1.lifemanager to idle
+    t =     4.92s     Find the "添加饮食记录" Button
+    t =     4.95s     Check for interrupting elements affecting "plus.circle.fill" Button
+    t =     4.98s     Synthesize event
+    t =     5.38s     Wait for com.avakw1.lifemanager to idle
+    t =     6.38s Waiting 8.0s for "拍照" Button to exist
+    t =     7.42s     Checking `Expect predicate `existsNoRetry == 1` for object "拍照" Button`
+    t =     7.42s         Checking existence of `"拍照" Button`
+    t =     7.55s Tap "拍照" Button
+    t =     7.56s     Wait for com.avakw1.lifemanager to idle
+    t =     7.56s     Find the "拍照" Button
+    t =     7.60s     Check for interrupting elements affecting "拍照" Button
+    t =     7.65s     Synthesize event
+    t =     7.94s     Wait for com.avakw1.lifemanager to idle
+    t =     8.31s Waiting 8.0s for "模拟拍照" Button to exist
+    t =     9.36s     Checking `Expect predicate `existsNoRetry == 1` for object "模拟拍照" Button`
+    t =     9.36s         Checking existence of `"模拟拍照" Button`
+    t =     9.43s Tap "模拟拍照" Button
+    t =     9.43s     Wait for com.avakw1.lifemanager to idle
+    t =     9.44s     Find the "模拟拍照" Button
+    t =     9.48s     Check for interrupting elements affecting "模拟拍照" Button
+    t =     9.53s     Synthesize event
+    t =     9.82s     Wait for com.avakw1.lifemanager to idle
+    t =    10.14s Waiting 8.0s for "删除照片" Button to exist
+    t =    11.18s     Checking `Expect predicate `existsNoRetry == 1` for object "删除照片" Button`
+    t =    11.18s         Checking existence of `"删除照片" Button`
+    t =    11.25s Checking existence of `"mealPlaceInput" TextField`
+    t =    11.30s Find the "mealPlaceInput" TextField
+    t =    11.34s Waiting 5.0s for "mealPlaceInput" TextField to exist
+    t =    12.37s     Checking `Expect predicate `existsNoRetry == 1` for object "mealPlaceInput" TextField`
+    t =    12.37s         Checking existence of `"mealPlaceInput" TextField`
+    t =    12.45s Tap "mealPlaceInput" TextField[0.98, 0.50]
+    t =    12.45s     Wait for com.avakw1.lifemanager to idle
+    t =    12.45s     Find the "mealPlaceInput" TextField
+    t =    12.49s     Check for interrupting elements affecting "mealPlaceInput" TextField
+    t =    12.53s     Synthesize event
+    t =    12.53s         Find the "mealPlaceInput" TextField
+    t =    12.58s         Find the "mealPlaceInput" TextField
+    t =    12.62s         Find the "mealPlaceInput" TextField
+    t =    12.95s     Wait for com.avakw1.lifemanager to idle
+    t =    13.74s Find the "mealPlaceInput" TextField
+    t =    13.84s Type '' into "mealPlaceInput" TextField
+    t =    13.84s     Wait for com.avakw1.lifemanager to idle
+    t =    14.11s     Find the "mealPlaceInput" TextField
+    t =    14.18s     Check for interrupting elements affecting "mealPlaceInput" TextField
+    t =    14.25s     Synthesize event
+    t =    14.65s     Wait for com.avakw1.lifemanager to idle
+    t =    15.69s Type '测试第一食堂' into "mealPlaceInput" TextField
+    t =    15.69s     Wait for com.avakw1.lifemanager to idle
+    t =    15.69s     Find the "mealPlaceInput" TextField
+    t =    15.77s     Check for interrupting elements affecting "mealPlaceInput" TextField
+    t =    15.82s     Synthesize event
+    t =    16.13s     Wait for com.avakw1.lifemanager to idle
+    t =    16.13s Find the "mealPlaceInput" TextField
+    t =    16.20s Waiting 8.0s for "收起键盘" Button to exist
+    t =    17.23s     Checking `Expect predicate `existsNoRetry == 1` for object "收起键盘" Button`
+    t =    17.23s         Checking existence of `"收起键盘" Button`
+    t =    17.31s Tap "收起键盘" Button
+    t =    17.31s     Wait for com.avakw1.lifemanager to idle
+    t =    17.31s     Find the "收起键盘" Button
+    t =    17.38s     Check for interrupting elements affecting "收起键盘" Button
+    t =    17.43s     Synthesize event
+    t =    17.73s     Wait for com.avakw1.lifemanager to idle
+    t =    18.40s Checking existence of `"mealPriceInput" TextField`
+    t =    18.46s Find the "mealPriceInput" TextField
+    t =    18.51s Waiting 5.0s for "mealPriceInput" TextField to exist
+    t =    19.55s     Checking `Expect predicate `existsNoRetry == 1` for object "mealPriceInput" TextField`
+    t =    19.55s         Checking existence of `"mealPriceInput" TextField`
+    t =    19.60s Tap "mealPriceInput" TextField[0.98, 0.50]
+    t =    19.60s     Wait for com.avakw1.lifemanager to idle
+    t =    19.60s     Find the "mealPriceInput" TextField
+    t =    19.65s     Check for interrupting elements affecting "mealPriceInput" TextField
+    t =    19.71s     Synthesize event
+    t =    19.71s         Find the "mealPriceInput" TextField
+    t =    19.77s         Find the "mealPriceInput" TextField
+    t =    19.82s         Find the "mealPriceInput" TextField
+    t =    20.16s     Wait for com.avakw1.lifemanager to idle
+    t =    21.00s Find the "mealPriceInput" TextField
+    t =    21.05s Type '' into "mealPriceInput" TextField
+    t =    21.05s     Wait for com.avakw1.lifemanager to idle
+    t =    21.06s     Find the "mealPriceInput" TextField
+    t =    21.11s     Check for interrupting elements affecting "mealPriceInput" TextField
+    t =    21.16s     Synthesize event
+    t =    21.48s     Wait for com.avakw1.lifemanager to idle
+    t =    21.95s Type '12.30' into "mealPriceInput" TextField
+    t =    21.95s     Wait for com.avakw1.lifemanager to idle
+    t =    21.95s     Find the "mealPriceInput" TextField
+    t =    22.00s     Check for interrupting elements affecting "mealPriceInput" TextField
+    t =    22.05s     Synthesize event
+    t =    22.34s     Wait for com.avakw1.lifemanager to idle
+    t =    22.34s Find the "mealPriceInput" TextField
+    t =    22.39s Waiting 8.0s for "收起键盘" Button to exist
+    t =    23.42s     Checking `Expect predicate `existsNoRetry == 1` for object "收起键盘" Button`
+    t =    23.43s         Checking existence of `"收起键盘" Button`
+    t =    23.49s Tap "收起键盘" Button
+    t =    23.49s     Wait for com.avakw1.lifemanager to idle
+    t =    23.49s     Find the "收起键盘" Button
+    t =    23.54s     Check for interrupting elements affecting "收起键盘" Button
+    t =    23.59s     Synthesize event
+    t =    23.88s     Wait for com.avakw1.lifemanager to idle
+    t =    24.65s Waiting 8.0s for "保存" Button to exist
+    t =    25.69s     Checking `Expect predicate `existsNoRetry == 1` for object "保存" Button`
+    t =    25.69s         Checking existence of `"保存" Button`
+    t =    25.75s Tap "保存" Button
+    t =    25.75s     Wait for com.avakw1.lifemanager to idle
+    t =    25.75s     Find the "保存" Button
+    t =    25.79s     Check for interrupting elements affecting "保存" Button
+    t =    25.84s     Synthesize event
+    t =    26.13s     Wait for com.avakw1.lifemanager to idle
+    t =    26.92s Waiting 10.0s for StaticText (First Match) to exist
+    t =    27.96s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    27.96s         Checking existence of `StaticText (First Match)`
+    t =    28.00s Tap StaticText (First Match)
+    t =    28.00s     Wait for com.avakw1.lifemanager to idle
+    t =    28.01s     Find the StaticText (First Match)
+    t =    28.04s     Check for interrupting elements affecting "测试第一食堂 · ¥12.30" StaticText
+    t =    28.08s     Synthesize event
+    t =    28.37s     Wait for com.avakw1.lifemanager to idle
+    t =    28.39s Checking existence of `"餐后照片（可选）" Button`
+    t =    28.48s Find the "餐后照片（可选）" Button
+    t =    28.54s Tap "餐后照片（可选）" Button
+    t =    28.54s     Wait for com.avakw1.lifemanager to idle
+    t =    29.14s     Find the "餐后照片（可选）" Button
+    t =    29.20s     Check for interrupting elements affecting "餐后照片（可选）" Button
+    t =    29.24s     Synthesize event
+    t =    29.53s     Wait for com.avakw1.lifemanager to idle
+    t =    29.79s Waiting 8.0s for "拍餐后照" Button to exist
+    t =    30.81s     Checking `Expect predicate `existsNoRetry == 1` for object "拍餐后照" Button`
+    t =    30.82s         Checking existence of `"拍餐后照" Button`
+    t =    30.99s Tap "拍餐后照" Button
+    t =    30.99s     Wait for com.avakw1.lifemanager to idle
+    t =    30.99s     Find the "拍餐后照" Button
+    t =    31.05s     Check for interrupting elements affecting "拍餐后照" Button
+    t =    31.10s     Synthesize event
+    t =    31.39s     Wait for com.avakw1.lifemanager to idle
+    t =    31.71s Waiting 8.0s for "模拟拍照" Button to exist
+    t =    32.74s     Checking `Expect predicate `existsNoRetry == 1` for object "模拟拍照" Button`
+    t =    32.74s         Checking existence of `"模拟拍照" Button`
+    t =    32.82s Tap "模拟拍照" Button
+    t =    32.82s     Wait for com.avakw1.lifemanager to idle
+    t =    32.82s     Find the "模拟拍照" Button
+    t =    32.86s     Check for interrupting elements affecting "模拟拍照" Button
+    t =    32.90s     Synthesize event
+    t =    33.19s     Wait for com.avakw1.lifemanager to idle
+    t =    33.54s Checking existence of `"AI 对比实际摄入" Button`
+    t =    33.61s Swipe up Target Application 'com.avakw1.lifemanager'
+    t =    33.61s     Wait for com.avakw1.lifemanager to idle
+    t =    33.62s     Find the Target Application 'com.avakw1.lifemanager'
+    t =    33.65s     Check for interrupting elements affecting "MyDays" Application
+    t =    33.68s     Synthesize event
+    t =    34.10s     Wait for com.avakw1.lifemanager to idle
+    t =    36.25s Checking existence of `"AI 对比实际摄入" Button`
+    t =    36.33s Find the "AI 对比实际摄入" Button
+    t =    36.38s Tap "AI 对比实际摄入" Button
+    t =    36.38s     Wait for com.avakw1.lifemanager to idle
+    t =    36.38s     Find the "AI 对比实际摄入" Button
+    t =    36.43s     Check for interrupting elements affecting "AI 对比实际摄入" Button
+    t =    36.47s     Synthesize event
+    t =    36.76s     Wait for com.avakw1.lifemanager to idle
+    t =    37.01s Checking existence of `"食物名" TextField`
+    t =    37.06s Swipe up Target Application 'com.avakw1.lifemanager'
+    t =    37.06s     Wait for com.avakw1.lifemanager to idle
+    t =    37.06s     Find the Target Application 'com.avakw1.lifemanager'
+    t =    37.09s     Check for interrupting elements affecting "MyDays" Application
+    t =    37.13s     Synthesize event
+    t =    37.55s     Wait for com.avakw1.lifemanager to idle
+    t =    38.88s Checking existence of `"食物名" TextField`
+    t =    38.98s Find the "食物名" TextField
+    t =    39.03s Find the "食物名" TextField
+    t =    39.08s Waiting 8.0s for "保存" Button to exist
+    t =    40.10s     Checking `Expect predicate `existsNoRetry == 1` for object "保存" Button`
+    t =    40.10s         Checking existence of `"保存" Button`
+    t =    40.18s Tap "保存" Button
+    t =    40.18s     Wait for com.avakw1.lifemanager to idle
+    t =    40.18s     Find the "保存" Button
+    t =    40.23s     Check for interrupting elements affecting "保存" Button
+    t =    40.27s     Synthesize event
+    t =    40.56s     Wait for com.avakw1.lifemanager to idle
+    t =    41.35s Waiting 8.0s for "餐前餐后对比" StaticText to exist
+    t =    42.38s     Checking `Expect predicate `existsNoRetry == 1` for object "餐前餐后对比" StaticText`
+    t =    42.38s         Checking existence of `"餐前餐后对比" StaticText`
+    t =    42.46s Waiting 8.0s for "今日" Button to exist
+    t =    43.48s     Checking `Expect predicate `existsNoRetry == 1` for object "今日" Button`
+    t =    43.48s         Checking existence of `"今日" Button`
+    t =    43.53s Tap "今日" Button
+    t =    43.53s     Wait for com.avakw1.lifemanager to idle
+    t =    43.53s     Find the "今日" Button
+    t =    43.56s     Check for interrupting elements affecting "sun.max.fill" Button
+    t =    43.58s     Synthesize event
+    t =    43.87s     Wait for com.avakw1.lifemanager to idle
+    t =    45.69s Waiting 8.0s for "设置入口" Button to exist
+    t =    46.71s     Checking `Expect predicate `existsNoRetry == 1` for object "设置入口" Button`
+    t =    46.72s         Checking existence of `"设置入口" Button`
+    t =    46.79s Tap "设置入口" Button
+    t =    46.79s     Wait for com.avakw1.lifemanager to idle
+    t =    46.79s     Find the "设置入口" Button
+    t =    46.83s     Check for interrupting elements affecting "gearshape" Button
+    t =    46.86s     Synthesize event
+    t =    47.15s     Wait for com.avakw1.lifemanager to idle
+    t =    48.22s Checking existence of `"存储与缓存" Button`
+    t =    48.29s Swipe up Target Application 'com.avakw1.lifemanager'
+    t =    48.29s     Wait for com.avakw1.lifemanager to idle
+    t =    48.29s     Find the Target Application 'com.avakw1.lifemanager'
+    t =    48.32s     Check for interrupting elements affecting "MyDays" Application
+    t =    48.35s     Synthesize event
+    t =    48.77s     Wait for com.avakw1.lifemanager to idle
+    t =    50.89s Checking existence of `"存储与缓存" Button`
+    t =    50.97s Swipe up Target Application 'com.avakw1.lifemanager'
+    t =    50.97s     Wait for com.avakw1.lifemanager to idle
+    t =    51.20s     Find the Target Application 'com.avakw1.lifemanager'
+    t =    51.25s     Check for interrupting elements affecting "MyDays" Application
+    t =    51.29s     Synthesize event
+    t =    51.71s     Wait for com.avakw1.lifemanager to idle
+    t =    52.63s Checking existence of `"存储与缓存" Button`
+    t =    52.69s Find the "存储与缓存" Button
+    t =    52.73s Tap "存储与缓存" Button
+    t =    52.73s     Wait for com.avakw1.lifemanager to idle
+    t =    52.74s     Find the "存储与缓存" Button
+    t =    52.77s     Check for interrupting elements affecting "存储与缓存" Button
+    t =    52.80s     Synthesize event
+    t =    53.09s     Wait for com.avakw1.lifemanager to idle
+    t =    53.54s Waiting 8.0s for "清理缓存" Button to exist
+    t =    54.56s     Checking `Expect predicate `existsNoRetry == 1` for object "清理缓存" Button`
+    t =    54.57s         Checking existence of `"清理缓存" Button`
+    t =    54.62s Tap "清理缓存" Button
+    t =    54.62s     Wait for com.avakw1.lifemanager to idle
+    t =    54.62s     Find the "清理缓存" Button
+    t =    54.65s     Check for interrupting elements affecting "清理缓存" Button
+    t =    54.67s     Synthesize event
+    t =    54.96s     Wait for com.avakw1.lifemanager to idle
+    t =    55.21s Waiting 8.0s for StaticText (First Match) to exist
+    t =    56.24s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    56.24s         Checking existence of `StaticText (First Match)`
+    t =    56.31s Find the Target Application 'com.avakw1.lifemanager'
+    t =    56.44s Added attachment named '存储与缓存说明'
+    t =    56.44s Terminate com.avakw1.lifemanager:84147
+    t =    57.53s Open com.avakw1.lifemanager
+    t =    57.53s     Launch com.avakw1.lifemanager
+2026-11-03 12:55:31.931 xcodebuild[83869:7268457] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-11-03 12:55:31.932 xcodebuild[83869:7268457] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    57.75s         Setting up automation session
+    t =    58.55s         Wait for com.avakw1.lifemanager to idle
+    t =    60.19s Waiting 8.0s for "米饭（双照测试）" StaticText to exist
+    t =    61.22s     Checking `Expect predicate `existsNoRetry == 1` for object "米饭（双照测试）" StaticText`
+    t =    61.22s         Checking existence of `"米饭（双照测试）" StaticText`
+    t =    61.31s Tap "米饭（双照测试）" StaticText
+    t =    61.31s     Wait for com.avakw1.lifemanager to idle
+    t =    61.31s     Find the "米饭（双照测试）" StaticText
+    t =    61.33s     Check for interrupting elements affecting "米饭（双照测试）" StaticText
+    t =    61.35s     Synthesize event
+    t =    61.64s     Wait for com.avakw1.lifemanager to idle
+    t =    61.89s Waiting 8.0s for "删除照片" Button to exist
+    t =    62.92s     Checking `Expect predicate `existsNoRetry == 1` for object "删除照片" Button`
+    t =    62.92s         Checking existence of `"删除照片" Button`
+    t =    63.01s Checking existence of `"删除餐后照片" Button`
+    t =    63.06s Find the "删除餐后照片" Button
+    t =    63.10s Swipe up Target Application 'com.avakw1.lifemanager'
+    t =    63.10s     Wait for com.avakw1.lifemanager to idle
+    t =    63.10s     Find the Target Application 'com.avakw1.lifemanager'
+    t =    63.13s     Check for interrupting elements affecting "MyDays" Application
+    t =    63.17s     Synthesize event
+    t =    63.59s     Wait for com.avakw1.lifemanager to idle
+    t =    65.73s Checking existence of `"删除餐后照片" Button`
+    t =    65.83s Find the "删除餐后照片" Button
+    t =    65.88s Waiting 8.0s for "删除餐后照片" Button to exist
+    t =    66.90s     Checking `Expect predicate `existsNoRetry == 1` for object "删除餐后照片" Button`
+    t =    66.90s         Checking existence of `"删除餐后照片" Button`
+    t =    66.98s Checking existence of `"mealPriceInput" TextField`
+    t =    67.02s Find the "mealPriceInput" TextField
+    t =    67.07s Find the "mealPriceInput" TextField
+    t =    67.11s Find the "mealPlaceInput" TextField
+    t =    67.16s Checking existence of `"删除此记录" Button`
+    t =    67.20s Swipe up Target Application 'com.avakw1.lifemanager'
+    t =    67.20s     Wait for com.avakw1.lifemanager to idle
+    t =    67.20s     Find the Target Application 'com.avakw1.lifemanager'
+    t =    67.23s     Check for interrupting elements affecting "MyDays" Application
+    t =    67.27s     Synthesize event
+    t =    67.69s     Wait for com.avakw1.lifemanager to idle
+    t =    69.28s Checking existence of `"删除此记录" Button`
+    t =    69.34s Find the "删除此记录" Button
+    t =    69.40s Tap "删除此记录" Button
+    t =    69.40s     Wait for com.avakw1.lifemanager to idle
+    t =    69.40s     Find the "删除此记录" Button
+    t =    69.44s     Check for interrupting elements affecting "删除此记录" Button
+    t =    69.49s     Synthesize event
+    t =    69.78s     Wait for com.avakw1.lifemanager to idle
+    t =    70.18s Waiting 3.0s for "米饭（双照测试）" StaticText to exist
+    t =    71.19s     Checking `Expect predicate `existsNoRetry == 1` for object "米饭（双照测试）" StaticText`
+    t =    71.20s         Checking existence of `"米饭（双照测试）" StaticText`
+    t =    71.24s         Capturing element debug description
+    t =    72.18s     Checking `Expect predicate `existsNoRetry == 1` for object "米饭（双照测试）" StaticText`
+    t =    72.18s         Checking existence of `"米饭（双照测试）" StaticText`
+    t =    72.20s         Capturing element debug description
+    t =    73.18s     Checking `Expect predicate `existsNoRetry == 1` for object "米饭（双照测试）" StaticText`
+    t =    73.18s         Checking existence of `"米饭（双照测试）" StaticText`
+    t =    73.23s         Capturing element debug description
+    t =    73.23s     Checking existence of `"米饭（双照测试）" StaticText`
+    t =    73.25s Collecting debug information to assist test failure triage
+    t =    73.25s     Requesting snapshot of accessibility hierarchy for app with pid 84279
+    t =    73.29s Tear Down
+Test Case '-[LifeManagerUITests.LifeManagerUITests testPairedMealPhotosPriceAndCachePreservation]' passed (73.696 seconds).
+Test Case '-[LifeManagerUITests.LifeManagerUITests testPhotoDeleteAndMealDeleteRemainResponsive]' started.
+    t =     0.00s Start Test at 2026-11-03 12:55:48.097
+    t =     0.06s Set Up
+    t =     0.06s Open com.avakw1.lifemanager
+    t =     0.06s     Launch com.avakw1.lifemanager
+    t =     0.06s         Terminate com.avakw1.lifemanager:84279
+2026-11-03 12:55:49.225 xcodebuild[83869:7268457] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-11-03 12:55:49.225 xcodebuild[83869:7268457] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.34s         Setting up automation session
+    t =     2.01s         Wait for com.avakw1.lifemanager to idle
+    t =     3.44s Waiting 8.0s for "添加饮食记录" Button to exist
+    t =     4.45s     Checking `Expect predicate `existsNoRetry == 1` for object "添加饮食记录" Button`
+    t =     4.45s         Checking existence of `"添加饮食记录" Button`
+    t =     4.55s Tap "添加饮食记录" Button
+    t =     4.55s     Wait for com.avakw1.lifemanager to idle
+    t =     4.55s     Find the "添加饮食记录" Button
+    t =     4.57s     Check for interrupting elements affecting "plus.circle.fill" Button
+    t =     4.59s     Synthesize event
+    t =     4.88s     Wait for com.avakw1.lifemanager to idle
+    t =     5.74s Waiting 8.0s for "拍照" Button to exist
+    t =     6.77s     Checking `Expect predicate `existsNoRetry == 1` for object "拍照" Button`
+    t =     6.77s         Checking existence of `"拍照" Button`
+    t =     6.84s Tap "拍照" Button
+    t =     6.84s     Wait for com.avakw1.lifemanager to idle
+    t =     6.84s     Find the "拍照" Button
+    t =     6.88s     Check for interrupting elements affecting "拍照" Button
+    t =     6.93s     Synthesize event
+    t =     7.22s     Wait for com.avakw1.lifemanager to idle
+    t =     7.56s Waiting 8.0s for "模拟拍照" Button to exist
+    t =     8.58s     Checking `Expect predicate `existsNoRetry == 1` for object "模拟拍照" Button`
+    t =     8.58s         Checking existence of `"模拟拍照" Button`
+    t =     8.66s Tap "模拟拍照" Button
+    t =     8.66s     Wait for com.avakw1.lifemanager to idle
+    t =     8.66s     Find the "模拟拍照" Button
+    t =     8.71s     Check for interrupting elements affecting "模拟拍照" Button
+    t =     8.75s     Synthesize event
+    t =     9.04s     Wait for com.avakw1.lifemanager to idle
+    t =     9.38s Waiting 10.0s for "删除照片" Button to exist
+    t =    10.42s     Checking `Expect predicate `existsNoRetry == 1` for object "删除照片" Button`
+    t =    10.42s         Checking existence of `"删除照片" Button`
+    t =    10.49s Tap "删除照片" Button
+    t =    10.49s     Wait for com.avakw1.lifemanager to idle
+    t =    10.49s     Find the "删除照片" Button
+    t =    10.54s     Check for interrupting elements affecting "删除照片" Button
+    t =    10.57s     Synthesize event
+    t =    10.86s     Wait for com.avakw1.lifemanager to idle
+    t =    10.87s Waiting 5.0s for "从相册选择" Button to exist
+    t =    11.88s     Checking `Expect predicate `existsNoRetry == 1` for object "从相册选择" Button`
+    t =    11.88s         Checking existence of `"从相册选择" Button`
+    t =    11.95s Checking existence of `"模拟器测试相机" StaticText`
+    t =    12.00s Waiting 8.0s for "拍照" Button to exist
+    t =    13.02s     Checking `Expect predicate `existsNoRetry == 1` for object "拍照" Button`
+    t =    13.02s         Checking existence of `"拍照" Button`
+    t =    13.09s Tap "拍照" Button
+    t =    13.09s     Wait for com.avakw1.lifemanager to idle
+    t =    13.10s     Find the "拍照" Button
+    t =    13.14s     Check for interrupting elements affecting "拍照" Button
+    t =    13.18s     Synthesize event
+    t =    13.47s     Wait for com.avakw1.lifemanager to idle
+    t =    13.80s Waiting 8.0s for "模拟拍照" Button to exist
+    t =    14.82s     Checking `Expect predicate `existsNoRetry == 1` for object "模拟拍照" Button`
+    t =    14.83s         Checking existence of `"模拟拍照" Button`
+    t =    14.90s Tap "模拟拍照" Button
+    t =    14.91s     Wait for com.avakw1.lifemanager to idle
+    t =    14.91s     Find the "模拟拍照" Button
+    t =    14.95s     Check for interrupting elements affecting "模拟拍照" Button
+    t =    15.00s     Synthesize event
+    t =    15.29s     Wait for com.avakw1.lifemanager to idle
+    t =    15.62s Waiting 10.0s for "删除照片" Button to exist
+    t =    16.65s     Checking `Expect predicate `existsNoRetry == 1` for object "删除照片" Button`
+    t =    16.65s         Checking existence of `"删除照片" Button`
+    t =    16.72s Tap "删除照片" Button
+    t =    16.72s     Wait for com.avakw1.lifemanager to idle
+    t =    16.73s     Find the "删除照片" Button
+    t =    16.77s     Check for interrupting elements affecting "删除照片" Button
+    t =    16.81s     Synthesize event
+    t =    17.10s     Wait for com.avakw1.lifemanager to idle
+    t =    17.11s Waiting 5.0s for "从相册选择" Button to exist
+    t =    18.12s     Checking `Expect predicate `existsNoRetry == 1` for object "从相册选择" Button`
+    t =    18.13s         Checking existence of `"从相册选择" Button`
+    t =    18.20s Checking existence of `"模拟器测试相机" StaticText`
+    t =    18.25s Waiting 8.0s for "拍照" Button to exist
+    t =    19.29s     Checking `Expect predicate `existsNoRetry == 1` for object "拍照" Button`
+    t =    19.29s         Checking existence of `"拍照" Button`
+    t =    19.36s Tap "拍照" Button
+    t =    19.36s     Wait for com.avakw1.lifemanager to idle
+    t =    19.36s     Find the "拍照" Button
+    t =    19.41s     Check for interrupting elements affecting "拍照" Button
+    t =    19.45s     Synthesize event
+    t =    19.74s     Wait for com.avakw1.lifemanager to idle
+    t =    20.06s Waiting 8.0s for "模拟拍照" Button to exist
+    t =    21.08s     Checking `Expect predicate `existsNoRetry == 1` for object "模拟拍照" Button`
+    t =    21.08s         Checking existence of `"模拟拍照" Button`
+    t =    21.16s Tap "模拟拍照" Button
+    t =    21.16s     Wait for com.avakw1.lifemanager to idle
+    t =    21.16s     Find the "模拟拍照" Button
+    t =    21.21s     Check for interrupting elements affecting "模拟拍照" Button
+    t =    21.25s     Synthesize event
+    t =    21.54s     Wait for com.avakw1.lifemanager to idle
+    t =    21.88s Checking existence of `"添加一项" Button`
+    t =    21.96s Swipe up Target Application 'com.avakw1.lifemanager'
+    t =    21.96s     Wait for com.avakw1.lifemanager to idle
+    t =    21.96s     Find the Target Application 'com.avakw1.lifemanager'
+    t =    22.00s     Check for interrupting elements affecting "MyDays" Application
+    t =    22.03s     Synthesize event
+    t =    22.45s     Wait for com.avakw1.lifemanager to idle
+    t =    23.62s Checking existence of `"添加一项" Button`
+    t =    23.69s Find the "添加一项" Button
+    t =    23.75s Tap "添加一项" Button
+    t =    23.75s     Wait for com.avakw1.lifemanager to idle
+    t =    23.75s     Find the "添加一项" Button
+    t =    23.79s     Check for interrupting elements affecting "添加一项" Button
+    t =    23.83s     Synthesize event
+    t =    24.12s     Wait for com.avakw1.lifemanager to idle
+    t =    24.41s Checking existence of `"食物名" TextField`
+    t =    24.47s Swipe up Target Application 'com.avakw1.lifemanager'
+    t =    24.47s     Wait for com.avakw1.lifemanager to idle
+    t =    24.47s     Find the Target Application 'com.avakw1.lifemanager'
+    t =    24.50s     Check for interrupting elements affecting "MyDays" Application
+    t =    24.54s     Synthesize event
+    t =    24.96s     Wait for com.avakw1.lifemanager to idle
+    t =    25.83s Checking existence of `"食物名" TextField`
+    t =    25.91s Find the "食物名" TextField
+    t =    25.96s Tap "食物名" TextField
+    t =    25.96s     Wait for com.avakw1.lifemanager to idle
+    t =    25.96s     Find the "食物名" TextField
+    t =    26.01s     Check for interrupting elements affecting "食物名" TextField
+    t =    26.05s     Synthesize event
+    t =    26.33s     Wait for com.avakw1.lifemanager to idle
+    t =    26.53s Type '照片删除回归1793681774' into "食物名" TextField
+    t =    26.53s     Wait for com.avakw1.lifemanager to idle
+    t =    28.00s     Find the "食物名" TextField
+    t =    28.12s     Check for interrupting elements affecting "食物名" TextField
+    t =    28.17s     Synthesize event
+    t =    28.64s     Wait for com.avakw1.lifemanager to idle
+    t =    29.11s Waiting 8.0s for "保存" Button to exist
+    t =    30.14s     Checking `Expect predicate `existsNoRetry == 1` for object "保存" Button`
+    t =    30.14s         Checking existence of `"保存" Button`
+    t =    30.23s Tap "保存" Button
+    t =    30.23s     Wait for com.avakw1.lifemanager to idle
+    t =    30.23s     Find the "保存" Button
+    t =    30.28s     Check for interrupting elements affecting "保存" Button
+    t =    30.33s     Synthesize event
+    t =    30.62s     Wait for com.avakw1.lifemanager to idle
+    t =    31.45s Waiting 8.0s for "照片删除回归1793681774" StaticText to exist
+    t =    32.48s     Checking `Expect predicate `existsNoRetry == 1` for object "照片删除回归1793681774" StaticText`
+    t =    32.48s         Checking existence of `"照片删除回归1793681774" StaticText`
+    t =    32.53s Tap "照片删除回归1793681774" StaticText
+    t =    32.53s     Wait for com.avakw1.lifemanager to idle
+    t =    32.53s     Find the "照片删除回归1793681774" StaticText
+    t =    32.56s     Check for interrupting elements affecting "照片删除回归1793681774" StaticText
+    t =    32.58s     Synthesize event
+    t =    32.87s     Wait for com.avakw1.lifemanager to idle
+    t =    33.48s Checking existence of `"删除此记录" Button`
+    t =    33.57s Swipe up Target Application 'com.avakw1.lifemanager'
+    t =    33.57s     Wait for com.avakw1.lifemanager to idle
+    t =    33.58s     Find the Target Application 'com.avakw1.lifemanager'
+    t =    33.61s     Check for interrupting elements affecting "MyDays" Application
+    t =    33.64s     Synthesize event
+    t =    34.06s     Wait for com.avakw1.lifemanager to idle
+    t =    36.20s Checking existence of `"删除此记录" Button`
+    t =    36.27s Swipe up Target Application 'com.avakw1.lifemanager'
+    t =    36.27s     Wait for com.avakw1.lifemanager to idle
+    t =    36.28s     Find the Target Application 'com.avakw1.lifemanager'
+    t =    36.31s     Check for interrupting elements affecting "MyDays" Application
+    t =    36.35s     Synthesize event
+    t =    36.77s     Wait for com.avakw1.lifemanager to idle
+    t =    37.36s Checking existence of `"删除此记录" Button`
+    t =    37.42s Find the "删除此记录" Button
+    t =    37.47s Tap "删除此记录" Button
+    t =    37.47s     Wait for com.avakw1.lifemanager to idle
+    t =    37.47s     Find the "删除此记录" Button
+    t =    37.52s     Check for interrupting elements affecting "删除此记录" Button
+    t =    37.56s     Synthesize event
+    t =    37.85s     Wait for com.avakw1.lifemanager to idle
+    t =    38.25s Waiting 3.0s for "照片删除回归1793681774" StaticText to exist
+    t =    39.27s     Checking `Expect predicate `existsNoRetry == 1` for object "照片删除回归1793681774" StaticText`
+    t =    39.27s         Checking existence of `"照片删除回归1793681774" StaticText`
+    t =    39.32s         Capturing element debug description
+    t =    40.34s     Checking `Expect predicate `existsNoRetry == 1` for object "照片删除回归1793681774" StaticText`
+    t =    40.34s         Checking existence of `"照片删除回归1793681774" StaticText`
+    t =    40.39s         Capturing element debug description
+    t =    41.25s     Checking `Expect predicate `existsNoRetry == 1` for object "照片删除回归1793681774" StaticText`
+    t =    41.25s         Checking existence of `"照片删除回归1793681774" StaticText`
+    t =    41.29s         Capturing element debug description
+    t =    41.29s     Checking existence of `"照片删除回归1793681774" StaticText`
+    t =    41.32s Collecting debug information to assist test failure triage
+    t =    41.32s     Requesting snapshot of accessibility hierarchy for app with pid 84301
+    t =    41.35s Waiting 8.0s for "添加饮食记录" Button to exist
+    t =    42.38s     Checking `Expect predicate `existsNoRetry == 1` for object "添加饮食记录" Button`
+    t =    42.38s         Checking existence of `"添加饮食记录" Button`
+    t =    42.42s Tap "添加饮食记录" Button
+    t =    42.42s     Wait for com.avakw1.lifemanager to idle
+    t =    42.43s     Find the "添加饮食记录" Button
+    t =    42.45s     Check for interrupting elements affecting "plus.circle.fill" Button
+    t =    42.47s     Synthesize event
+    t =    42.76s     Wait for com.avakw1.lifemanager to idle
+    t =    43.59s Waiting 5.0s for "记录一餐" NavigationBar to exist
+    t =    44.61s     Checking `Expect predicate `existsNoRetry == 1` for object "记录一餐" NavigationBar`
+    t =    44.61s         Checking existence of `"记录一餐" NavigationBar`
+    t =    44.67s Waiting 8.0s for "取消" Button to exist
+    t =    45.69s     Checking `Expect predicate `existsNoRetry == 1` for object "取消" Button`
+    t =    45.69s         Checking existence of `"取消" Button`
+    t =    45.77s Tap "取消" Button
+    t =    45.77s     Wait for com.avakw1.lifemanager to idle
+    t =    45.77s     Find the "取消" Button
+    t =    45.81s     Check for interrupting elements affecting "取消" Button
+    t =    45.85s     Synthesize event
+    t =    46.15s     Wait for com.avakw1.lifemanager to idle
+    t =    46.94s Tear Down
+Test Case '-[LifeManagerUITests.LifeManagerUITests testPhotoDeleteAndMealDeleteRemainResponsive]' passed (47.242 seconds).
+Test Case '-[LifeManagerUITests.LifeManagerUITests testScheduleAITextRefinement]' started.
+    t =     0.00s Start Test at 2026-11-03 12:56:35.339
+    t =     0.03s Set Up
+    t =     0.03s Open com.avakw1.lifemanager
+    t =     0.03s     Launch com.avakw1.lifemanager
+    t =     0.03s         Terminate com.avakw1.lifemanager:84301
+2026-11-03 12:56:36.416 xcodebuild[83869:7268457] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-11-03 12:56:36.416 xcodebuild[83869:7268457] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.28s         Setting up automation session
+    t =     1.91s         Wait for com.avakw1.lifemanager to idle
+    t =     3.35s Waiting 8.0s for "添加日程" Button to exist
+    t =     4.38s     Checking `Expect predicate `existsNoRetry == 1` for object "添加日程" Button`
+    t =     4.38s         Checking existence of `"添加日程" Button`
+    t =     4.49s Tap "添加日程" Button
+    t =     4.49s     Wait for com.avakw1.lifemanager to idle
+    t =     4.49s     Find the "添加日程" Button
+    t =     4.52s     Check for interrupting elements affecting "添加日程" Button
+    t =     4.54s     Synthesize event
+    t =     4.83s     Wait for com.avakw1.lifemanager to idle
+    t =     5.79s Waiting 8.0s for "AI 识别(截图/文字)" Button to exist
+    t =     6.81s     Checking `Expect predicate `existsNoRetry == 1` for object "AI 识别(截图/文字)" Button`
+    t =     6.81s         Checking existence of `"AI 识别(截图/文字)" Button`
+    t =     6.84s Tap "AI 识别(截图/文字)" Button
+    t =     6.84s     Wait for com.avakw1.lifemanager to idle
+    t =     6.84s     Find the "AI 识别(截图/文字)" Button
+    t =     6.87s     Check for interrupting elements affecting "sparkles" Button
+    t =     6.89s     Synthesize event
+    t =     7.18s     Wait for com.avakw1.lifemanager to idle
+    t =     8.36s Checking existence of `"选择日程／课表截图" Button`
+    t =     8.44s Waiting 5.0s for "scheduleInitialInput" TextField to exist
+    t =     9.46s     Checking `Expect predicate `existsNoRetry == 1` for object "scheduleInitialInput" TextField`
+    t =     9.46s         Checking existence of `"scheduleInitialInput" TextField`
+    t =     9.53s Tap "scheduleInitialInput" TextField[0.98, 0.50]
+    t =     9.53s     Wait for com.avakw1.lifemanager to idle
+    t =     9.53s     Find the "scheduleInitialInput" TextField
+    t =     9.57s     Check for interrupting elements affecting "scheduleInitialInput" TextField
+    t =     9.60s     Synthesize event
+    t =     9.60s         Find the "scheduleInitialInput" TextField
+    t =     9.63s         Find the "scheduleInitialInput" TextField
+    t =     9.67s         Find the "scheduleInitialInput" TextField
+    t =     9.99s     Wait for com.avakw1.lifemanager to idle
+    t =    10.95s Find the "scheduleInitialInput" TextField
+    t =    11.05s Type '...' into "scheduleInitialInput" TextField
+    t =    11.05s     Wait for com.avakw1.lifemanager to idle
+    t =    11.05s     Find the "scheduleInitialInput" TextField
+    t =    11.10s     Check for interrupting elements affecting "scheduleInitialInput" TextField
+    t =    11.15s     Synthesize event
+    t =    11.70s     Wait for com.avakw1.lifemanager to idle
+    t =    11.70s Type '明天下午3点到5点社团会议，地点活动...' into "scheduleInitialInput" TextField
+    t =    11.70s     Wait for com.avakw1.lifemanager to idle
+    t =    11.71s     Find the "scheduleInitialInput" TextField
+    t =    11.78s     Check for interrupting elements affecting "scheduleInitialInput" TextField
+    t =    11.82s     Synthesize event
+    t =    12.35s     Wait for com.avakw1.lifemanager to idle
+    t =    12.36s Find the "scheduleInitialInput" TextField
+    t =    12.44s Waiting 8.0s for "收起键盘" Button to exist
+    t =    13.46s     Checking `Expect predicate `existsNoRetry == 1` for object "收起键盘" Button`
+    t =    13.46s         Checking existence of `"收起键盘" Button`
+    t =    13.55s Tap "收起键盘" Button
+    t =    13.55s     Wait for com.avakw1.lifemanager to idle
+    t =    13.55s     Find the "收起键盘" Button
+    t =    13.60s     Check for interrupting elements affecting "收起键盘" Button
+    t =    13.64s     Synthesize event
+    t =    13.93s     Wait for com.avakw1.lifemanager to idle
+    t =    14.71s Waiting 8.0s for "开始 AI 解析" Button to exist
+    t =    15.74s     Checking `Expect predicate `existsNoRetry == 1` for object "开始 AI 解析" Button`
+    t =    15.75s         Checking existence of `"开始 AI 解析" Button`
+    t =    15.82s Tap "开始 AI 解析" Button
+    t =    15.82s     Wait for com.avakw1.lifemanager to idle
+    t =    15.82s     Find the "开始 AI 解析" Button
+    t =    15.86s     Check for interrupting elements affecting "开始 AI 解析" Button
+    t =    15.89s     Synthesize event
+    t =    16.18s     Wait for com.avakw1.lifemanager to idle
+    t =    16.45s Checking existence of `"scheduleFollowUpInput" TextField`
+    t =    16.52s Find the "scheduleFollowUpInput" TextField
+    t =    16.57s Waiting 5.0s for "scheduleFollowUpInput" TextField to exist
+    t =    17.60s     Checking `Expect predicate `existsNoRetry == 1` for object "scheduleFollowUpInput" TextField`
+    t =    17.60s         Checking existence of `"scheduleFollowUpInput" TextField`
+    t =    17.66s Tap "scheduleFollowUpInput" TextField[0.98, 0.50]
+    t =    17.66s     Wait for com.avakw1.lifemanager to idle
+    t =    17.66s     Find the "scheduleFollowUpInput" TextField
+    t =    17.70s     Check for interrupting elements affecting "scheduleFollowUpInput" TextField
+    t =    17.75s     Synthesize event
+    t =    17.75s         Find the "scheduleFollowUpInput" TextField
+    t =    17.79s         Find the "scheduleFollowUpInput" TextField
+    t =    17.84s         Find the "scheduleFollowUpInput" TextField
+    t =    18.17s     Wait for com.avakw1.lifemanager to idle
+    t =    18.44s Find the "scheduleFollowUpInput" TextField
+    t =    18.52s Type '' into "scheduleFollowUpInput" TextField
+    t =    18.52s     Wait for com.avakw1.lifemanager to idle
+    t =    19.03s     Find the "scheduleFollowUpInput" TextField
+    t =    19.12s     Check for interrupting elements affecting "scheduleFollowUpInput" TextField
+    t =    19.17s     Synthesize event
+    t =    19.67s     Wait for com.avakw1.lifemanager to idle
+    t =    20.01s Type '改成今天18点到19点，地点图书馆' into "scheduleFollowUpInput" TextField
+    t =    20.01s     Wait for com.avakw1.lifemanager to idle
+    t =    20.01s     Find the "scheduleFollowUpInput" TextField
+    t =    20.10s     Check for interrupting elements affecting "scheduleFollowUpInput" TextField
+    t =    20.15s     Synthesize event
+    t =    20.63s     Wait for com.avakw1.lifemanager to idle
+    t =    20.64s Find the "scheduleFollowUpInput" TextField
+    t =    20.72s Waiting 8.0s for "收起键盘" Button to exist
+    t =    21.76s     Checking `Expect predicate `existsNoRetry == 1` for object "收起键盘" Button`
+    t =    21.76s         Checking existence of `"收起键盘" Button`
+    t =    21.85s Tap "收起键盘" Button
+    t =    21.85s     Wait for com.avakw1.lifemanager to idle
+    t =    21.85s     Find the "收起键盘" Button
+    t =    21.92s     Check for interrupting elements affecting "收起键盘" Button
+    t =    21.97s     Synthesize event
+    t =    22.26s     Wait for com.avakw1.lifemanager to idle
+    t =    22.96s Checking existence of `"按文字调整草稿" Button`
+    t =    23.03s Find the "按文字调整草稿" Button
+    t =    23.09s Tap "按文字调整草稿" Button
+    t =    23.09s     Wait for com.avakw1.lifemanager to idle
+    t =    23.09s     Find the "按文字调整草稿" Button
+    t =    23.14s     Check for interrupting elements affecting "按文字调整草稿" Button
+    t =    23.18s     Synthesize event
+    t =    23.47s     Wait for com.avakw1.lifemanager to idle
+    t =    23.72s Checking existence of `StaticText (First Match)`
+    t =    23.83s Find the StaticText (First Match)
+    t =    23.92s Checking existence of `"2026-11-03 · 18:00-19:00 · 图书馆" StaticText`
+    t =    24.02s Find the Target Application 'com.avakw1.lifemanager'
+    t =    24.13s Added attachment named 'AI日程文字互动'
+    t =    24.13s Checking existence of `"导入所选日程" Button`
+    t =    24.17s Swipe up Target Application 'com.avakw1.lifemanager'
+    t =    24.17s     Wait for com.avakw1.lifemanager to idle
+    t =    24.18s     Find the Target Application 'com.avakw1.lifemanager'
+    t =    24.21s     Check for interrupting elements affecting "MyDays" Application
+    t =    24.25s     Synthesize event
+    t =    24.67s     Wait for com.avakw1.lifemanager to idle
+    t =    25.71s Checking existence of `"导入所选日程" Button`
+    t =    25.78s Find the "导入所选日程" Button
+    t =    25.84s Tap "导入所选日程" Button
+    t =    25.84s     Wait for com.avakw1.lifemanager to idle
+    t =    25.84s     Find the "导入所选日程" Button
+    t =    25.88s     Check for interrupting elements affecting "导入所选日程" Button
+    t =    25.92s     Synthesize event
+    t =    26.22s     Wait for com.avakw1.lifemanager to idle
+    t =    26.64s Waiting 8.0s for "图书馆" StaticText to exist
+    t =    27.67s     Checking `Expect predicate `existsNoRetry == 1` for object "图书馆" StaticText`
+    t =    27.67s         Checking existence of `"图书馆" StaticText`
+    t =    27.72s Tap "社团会议" StaticText
+    t =    27.72s     Wait for com.avakw1.lifemanager to idle
+    t =    27.72s     Find the "社团会议" StaticText
+    t =    27.78s     Check for interrupting elements affecting "社团会议" StaticText
+    t =    27.80s     Synthesize event
+    t =    28.09s     Wait for com.avakw1.lifemanager to idle
+    t =    28.13s Checking existence of `"删除此日程" Button`
+    t =    28.21s Find the "删除此日程" Button
+    t =    28.26s Tap "删除此日程" Button
+    t =    28.26s     Wait for com.avakw1.lifemanager to idle
+    t =    28.96s     Find the "删除此日程" Button
+    t =    29.04s     Check for interrupting elements affecting "删除此日程" Button
+    t =    29.08s     Synthesize event
+    t =    29.37s     Wait for com.avakw1.lifemanager to idle
+    t =    29.76s Tear Down
+Test Case '-[LifeManagerUITests.LifeManagerUITests testScheduleAITextRefinement]' passed (30.034 seconds).
+Test Suite 'LifeManagerUITests' passed at 2026-11-03 12:57:05.374.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 150.972 (150.980) seconds
+Test Suite 'LifeManagerUITests.xctest' passed at 2026-11-03 12:57:05.376.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 150.972 (150.982) seconds
+Test Suite 'Selected tests' passed at 2026-11-03 12:57:05.377.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 150.972 (150.983) seconds
+2026-11-03 12:57:18.454 xcodebuild[83869:7268457] [MT] IDETestOperationsObserverDebug: 180.815 elapsed -- Testing started completed.
+2026-11-03 12:57:18.454 xcodebuild[83869:7268457] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-03 12:57:18.454 xcodebuild[83869:7268457] [MT] IDETestOperationsObserverDebug: 180.815 sec, +180.815 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/MyDaysMeal3UITests3.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

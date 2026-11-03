@@ -1,0 +1,15 @@
+SELFTEST START MyDays
+PASS SwiftData 地点、价格与坐标保存
+PASS SwiftData 双照片及分析说明保存
+PASS 双照片附件可异步读取
+PASS 真实 AI 请求发送两张有序标记图片并解析净摄入（mock）
+PASS 仅餐后照不能误当整餐摄入
+PASS 截图草稿后接续文字调整（mock）
+PASS 系统通知类别包含确认按钮
+PASS 服药时间已排入系统定时通知队列
+PASS 点通知本体只打开确认，不自动记已服
+PASS 划掉通知不记账
+PASS 确认只记一次，跨日仍归属原计划时间
+PASS 跳过按钮独立记录
+PASS 定位授权说明已包含在 App 中
+SELFTEST DONE
