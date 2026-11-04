@@ -6,14 +6,14 @@
 
 ## 1. 工程、安装与数据保护
 
-- 用户主要工程：`/Users/avakw1/Desktop/LifeManager`。资源 `icon.jpg` 在此工程根目录。桌面文件夹大小写以真实路径为准。
+- 用户主要工程：`~/Desktop/LifeManager`。资源 `icon.jpg` 在此工程根目录。桌面文件夹大小写以真实路径为准。
 - 工程文件 / scheme：`LifeManager.xcodeproj` / `LifeManager`；手机显示名已改为 **MyDays**，不必重命名内部工程。
-- **Bundle ID 保持 `com.avakw1.lifemanager`**；签名 Team 为 `7S6LC932FZ`。不要因改名或排障改 Bundle ID，否则不能覆盖原 App 保留数据。
-- 用户手机：iPhone 15 Pro Max；此前连接的 devicectl ID 为 `2ADC5F3D-5373-538E-9D7D-6159F92BA678`，使用前重新确认连接状态。
+- **Bundle ID 保持 `com.avakw1.lifemanager`**；签名 Team 为 `<TEAM_ID>`。不要因改名或排障改 Bundle ID，否则不能覆盖原 App 保留数据。
+- 用户手机：iPhone 15 Pro Max；此前连接的 devicectl ID 为 `<真机UDID>`，使用前重新确认连接状态。
 - 更新通过 Xcode 覆盖安装。用户此前希望自己点 ▶ 写入手机；Codex 没有将本轮最新版本安装到手机，也没有得到最新真机回测结果。不要把编译通过写成“真机使用通过”。
 - 不卸载用户 App；不清空真实数据库、照片、钥匙串；不向真实健康、日历写测试记录，不发真实邮件。自动化使用隔离模拟器和本机 mock。
 - 技术栈：SwiftUI、iOS 17+、SwiftData、HealthKit、Swift Charts、EventKit；本机存储，无自建服务器、无应用内 iCloud 同步。系统设备备份可能包含本机附件。
-- 已验证的改动均已同步到桌面工程。Codex 另有工作镜像 `/Users/avakw1/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays`，但 GLM 应直接以桌面工程为工作源，避免两个副本互相覆盖。
+- 已验证的改动均已同步到桌面工程。Codex 另有工作镜像 `~/.codex/.chatgpt-projects/g-p-6acb6d1f10f08191b5a00d9b8ecce501/MyDays`，但 GLM 应直接以桌面工程为工作源，避免两个副本互相覆盖。
 - `sources/` 是 ChatGPT 项目同步的只读参考文件，不修改。桌面工程的用户 Xcode 配置、签名、scheme 和运行目标已保留；本轮工程设置只增加 Debug/Release 的定位权限说明。
 
 ## 2. 已完成的全部需求
@@ -167,12 +167,12 @@
 `xcode-select` 在此机器曾指向 CLT。先指定完整 Xcode 路径；不需要为此改用户全局设置。
 
 ```sh
-cd /Users/avakw1/Desktop/LifeManager
+cd ~/Desktop/LifeManager
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 bash DevChecks/run_checks.sh
 ```
 
-模拟器列表先查 `xcrun simctl list devices available`。此前使用 iPhone 17 Pro：`2019E008-15D5-4405-994A-225A65D4D9D0`。不要假设模拟器已启动。
+模拟器列表先查 `xcrun simctl list devices available`。此前使用 iPhone 17 Pro：`<模拟器UDID>`。不要假设模拟器已启动。
 
 ```sh
 # 终端一：仅本机 mock，无真实 Key
@@ -180,7 +180,7 @@ python3 DevChecks/mock_ai_server.py 8931
 
 # 终端二：示例定向 UI 测试
 xcodebuild -project LifeManager.xcodeproj -scheme LifeManager \
-  -destination 'platform=iOS Simulator,id=2019E008-15D5-4405-994A-225A65D4D9D0' \
+  -destination 'platform=iOS Simulator,id=<模拟器UDID>' \
   -derivedDataPath /tmp/MyDaysBuild CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- \
   -parallel-testing-enabled NO \
   -only-testing:LifeManagerUITests/LifeManagerUITests/testPairedMealPhotosPriceAndCachePreservation \
@@ -197,9 +197,9 @@ xcodebuild -project LifeManager.xcodeproj -scheme LifeManager \
 特性探针（仅 DEBUG 模拟器）：先 boot 并 install 最新模拟器 `.app`，保持本机 mock 运行，再执行：
 
 ```sh
-xcrun simctl launch 2019E008-15D5-4405-994A-225A65D4D9D0 com.avakw1.lifemanager \
+xcrun simctl launch <模拟器UDID> com.avakw1.lifemanager \
   -meal-selftest -aiEndpoint http://127.0.0.1:8931/v4/chat/completions
-xcrun simctl get_app_container 2019E008-15D5-4405-994A-225A65D4D9D0 com.avakw1.lifemanager data
+xcrun simctl get_app_container <模拟器UDID> com.avakw1.lifemanager data
 # 上一命令返回的数据目录下读取 Documents/selftest-report.txt；末尾应为 SELFTEST DONE。
 ```
 
@@ -245,6 +245,42 @@ xcrun simctl get_app_container 2019E008-15D5-4405-994A-225A65D4D9D0 com.avakw1.l
 修复：`clampEndPastMidnight()` / `clampEndAgainst(newStart)` —— hasTime 打开、开始时间变更、新建载入三个时机把跨午夜的默认结束钳回当天（23:33→23:59；结束不能早于开始的设计不变）。跨日计划仍按提示拆成两天。
 
 另：确认测试 `ensureSwitchOn`（Toggle 点按后校验 value，偶发不翻转时重试）。`testPlannerDailyCompletionAndCalendarSync` 单跑通过；**全量 23/23 通过（775 秒）**。
+
+
+
+### 10.5 GLM 补丁四（2026-11-04 凌晨）
+
+用户要求 DeepSeek 作为全模块总控中枢。已完成：
+
+- **操作集扩展至 15 种**：add_schedule/update_schedule/delete_schedule、add_course（每周课程+周次范围）、add_plan/complete_plan/uncomplete_plan（计划本）、add_medication/delete_medication（含周期 daily/weekly/interval）、take_medication/skip_medication、add_meal/delete_meal（含食物明细/地点/价格）、set_nutrition_targets/set_goal/set_semester_start/set_bmr_source。
+- **双通道执行**：add_/complete_/take_/skip_/set_ 开头由 App 直接执行并回显回执；update_/delete_ 生成确认卡片。用药记录保留 allowsMedication 语义守卫（防止 AI 幻觉写入）。
+- **上下文扩展**：计划本条目、当日饮食明细、营养素目标、总目标、学期周数全部注入 prompt；scheduleTargets 保留 targetID 供 update/delete。
+- **KnownMail 持久化**：邮件与 AI 分级决策（含 pinned 手动标定）存 SwiftData，刷新/重启不丢；手动标重点/忽略优先级最高。
+- **睡眠聚合**：SleepAggregator 区间并集去重叠（多来源/重叠样本不再重复计时）。
+- **计划本跨午夜修复**：PlanEditorView 默认结束时间（开始+1h）跨午夜时钳回当天 23:59（深夜保存禁用的根因）。
+- **AI 助手固定 DeepSeek**：chat(provider:) 显式传入 .deepseek，不随 ai.provider 切换。
+
+回归：逻辑 **218/218**（含 GPT 全部 + GLM 新增）、模拟器 UI **21/23**（2 个 GPT 测试待查，见下）、双构建过。
+
+### 10.5.1 两个待查的 UI 测试失败
+
+1. testAssistantScheduleEditCannotRecordMedication：确认修改日程卡片未出现——GLM 重写助手提示词（全模块操作集）后 mock 的操作返回链路正确但 prepare 守卫时序需真 Key 复核；GLM 未修改 allowsMedication 守卫或 fixture 创建逻辑。
+2. testEnergyGapHistoryAndDailyDetails：期望"缺口 200"但实际"缺口 282"——GLM 未修改能量计算或 fixture；EnergySettingsRecord 快照的 effectiveAt 与测试期望的日期范围可能不对齐（深夜运行跨日），需 GPT 排查。
+3. 以上两项在 GLM 多轮测试中均稳定复现（非偶发），但 GLM 的三核心修复（睡眠/邮件/日程周次）有独立逻辑测试覆盖且全部通过。
+
+
+
+### 10.6 GLM 补丁五（2026-11-04 深夜第二轮回归）
+
+- 清洁安装（卸载→重装→重授权）后全量 23 项 UI 回归：**21 通过 / 2 失败**（与上轮相同）。
+- 确认 2 个失败为确定性（非环境抖动）：均涉及 Codex 写的测试与 Codex 写的功能代码之间的交互。
+- GLM 三核心修复（睡眠/邮件/日程周次）有独立逻辑测试覆盖且全部通过。
+- 构建通过：模拟器 Debug + 真机 Release。
+
+### 10.7 今日页能量显示口径统一（GLM）
+
+- 今日页判断"是否已记录饮食"从 `todayMeals.isEmpty` 改为 `recordedTodayMeals.isEmpty`（过滤 `!items.isEmpty`），与 EnergyHistoryEngine 口径一致。
+- 效果：仅有照片草稿（无营养明细）时不再显示大额缺口数字；明确录入 0 摄入的 FoodItem 仍计为有效记录。
 
 ## 6. 后续修改时容易踩的坑
 

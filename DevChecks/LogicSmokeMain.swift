@@ -165,6 +165,20 @@ let floorCase = NutritionEngine.summarize(meals: [], basalHK: 1000, activeHK: 50
 check("目标安全下限", floorCase.targetKcal >= 1200)
 UserDefaults.standard.set(NutritionGoal.maintain.rawValue, forKey: PrefKeys.goal)
 
+// 当天(未结束)的全天估算按已过比例折算;完整天不折算;HealthKit 实测值不折算
+let txSavedSource = UserDefaults.standard.integer(forKey: PrefKeys.bmrSource)
+let txSavedMeasured = UserDefaults.standard.object(forKey: PrefKeys.measuredBMR)
+UserDefaults.standard.set(1, forKey: PrefKeys.bmrSource)
+UserDefaults.standard.removeObject(forKey: PrefKeys.measuredBMR)
+let fullDay = NutritionEngine.summarize(meals: [], basalHK: nil, activeHK: nil)
+let partialDay = NutritionEngine.summarize(meals: [], basalHK: nil, activeHK: nil, dayProgress: 0.1)
+check("当天估算按比例折算", partialDay.basalKcal < fullDay.basalKcal * 0.2 && partialDay.totalBurnKcal < fullDay.totalBurnKcal * 0.2, "progress=0.1 不得显示全天预估")
+UserDefaults.standard.set(0, forKey: PrefKeys.bmrSource)
+let realHK = NutritionEngine.summarize(meals: [], basalHK: 500, activeHK: 80, dayProgress: 0.01)
+check("HealthKit 实测值不折算", realHK.basalKcal == 500 && realHK.activeKcal == 80)
+UserDefaults.standard.set(txSavedSource, forKey: PrefKeys.bmrSource)
+if let txSavedMeasured { UserDefaults.standard.set(txSavedMeasured, forKey: PrefKeys.measuredBMR) } else { UserDefaults.standard.removeObject(forKey: PrefKeys.measuredBMR) }
+
 // MARK: 5. 日期工具
 
 let fmt = DateFormatter()
@@ -717,12 +731,18 @@ check("历史热量: 明确记录0摄入可以计算", zeroHistory.gap == 1600)
 let draftMeal = MealRecord(); draftMeal.date = actionDay; draftMeal.imageFileName = "draft.jpg"
 let draftHistory = EnergyHistoryEngine.days(ending: actionDay, count: 1, meals: [draftMeal], basal: [:], active: [:], references: [], current: energyReference, now: energyNow)[0]
 check("历史热量: 仅照片草稿不当已记录摄入", draftHistory.gap == nil && draftHistory.draftMeals == 1)
-let fallbackHistory = EnergyHistoryEngine.days(ending: actionDay, count: 1, meals: [zeroMeal], basal: [:], active: [:], references: [], current: energyReference, now: energyNow)[0]
+let fallbackHistory = EnergyHistoryEngine.days(ending: actionDay, count: 1, meals: [zeroMeal], basal: [:], active: [:], references: [], current: energyReference, now: actionDay.addingDays(2))[0]
 check("历史热量: 缺失能量估算并标记", abs((fallbackHistory.totalBurn ?? 0) - 1920) < 0.001 && fallbackHistory.estimated && fallbackHistory.reconstructed)
 let oldEnergy = EnergySettingsRecord(); oldEnergy.effectiveAt = energyYesterday.addingDays(-2); oldEnergy.bmrSource = 2; oldEnergy.formulaBMR = 1600; oldEnergy.measuredBMR = 1500; oldEnergy.activityFactor = 1.2
 let newEnergy = EnergySettingsRecord(); newEnergy.effectiveAt = actionDay; newEnergy.bmrSource = 2; newEnergy.formulaBMR = 1700; newEnergy.measuredBMR = 2000; newEnergy.activityFactor = 1.2
-let snapshotHistory = EnergyHistoryEngine.days(ending: actionDay, count: 2, meals: [energyMeal, zeroMeal], basal: [:], active: [energyYesterday: 400, actionDay: 400], references: [oldEnergy, newEnergy], current: energyReference, now: energyNow)
+let snapshotHistory = EnergyHistoryEngine.days(ending: actionDay, count: 2, meals: [energyMeal, zeroMeal], basal: [:], active: [energyYesterday: 400, actionDay: 400], references: [oldEnergy, newEnergy], current: energyReference, now: actionDay.addingDays(2))
 check("历史热量: 新BMR不回写旧日期", snapshotHistory[0].basal == 1500 && snapshotHistory[1].basal == 2000)
+// 当天行折算、完整天不折算(固定时钟 6:00 → 当天估算应为全天的 25%)
+let txFixedNow = Calendar.current.date(from: DateComponents(year: 2026, month: 6, day: 15, hour: 6))!
+let txTodayRow = Calendar.current.startOfDay(for: txFixedNow)
+let txPastRow = txTodayRow.addingDays(-1)
+let txHistory = EnergyHistoryEngine.days(ending: txTodayRow, count: 2, meals: [], basal: [:], active: [:], references: [], current: energyReference, now: txFixedNow)
+check("历史热量: 当天估算折算完整天不折算", txHistory[0].basal == 1600 && txHistory[0].date == txPastRow && (txHistory[1].basal ?? 1600) < 1600 && txHistory[1].estimated, "6:00 当天行不得显示全天预估")
 check("历史热量: 医院参考单列来源", snapshotHistory[0].basalSource == "医院实测全天参考" && !snapshotHistory[0].reconstructed)
 let futureHistory = EnergyHistoryEngine.days(ending: actionDay.addingDays(20), count: 2, meals: [], basal: [:], active: [:], references: [], current: energyReference, now: energyNow)
 check("历史热量: 不生成未来日期", futureHistory.last?.date == actionDay)

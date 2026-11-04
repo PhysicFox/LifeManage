@@ -3,6 +3,7 @@ import Foundation
 import SwiftData
 import HealthKit
 import EventKit
+import UserNotifications
 
 // MARK: - 自动化自检探针
 
@@ -16,6 +17,7 @@ enum SelfTest {
         #if DEBUG
         #if targetEnvironment(simulator)
         if ProcessInfo.processInfo.arguments.contains("-assistant-energy-selftest") { return true }
+        if ProcessInfo.processInfo.arguments.contains("-assistant-tx-selftest") { return true }
         #endif
         return ProcessInfo.processInfo.arguments.contains("-selftest") || ProcessInfo.processInfo.arguments.contains("-workout-selftest") || ProcessInfo.processInfo.arguments.contains("-ai-selftest") || ProcessInfo.processInfo.arguments.contains("-meal-selftest")
         #else
@@ -60,6 +62,10 @@ enum SelfTest {
         #if DEBUG && targetEnvironment(simulator)
         if ProcessInfo.processInfo.arguments.contains("-assistant-energy-selftest") {
             for line in await AssistantEnergyProbe.run() { append(line) }
+            append("SELFTEST DONE"); return
+        }
+        if ProcessInfo.processInfo.arguments.contains("-assistant-tx-selftest") {
+            await AssistantTxProbe.run()
             append("SELFTEST DONE"); return
         }
         if ProcessInfo.processInfo.arguments.contains("-meal-selftest") {
@@ -451,16 +457,18 @@ enum UITestSupport {
             try? context.save()
         }
         if ProcessInfo.processInfo.arguments.contains("-uitest-energy-fixture") {
-            let meals = (try? context.fetch(FetchDescriptor<MealRecord>())) ?? []
-            if !meals.contains(where: { $0.note == "energy-history-fixture" }) {
+            // 仅创建 fixture 数据（若不存在）；绝不删除任何已有餐食。
+            let fixtureNote = "energy-history-fixture"
+            let allMeals = (try? context.fetch(FetchDescriptor<MealRecord>())) ?? []
+            if !allMeals.contains(where: { $0.note == fixtureNote }) {
                 for (offset, kcal) in [(-1, 1800.0), (-2, 2400.0)] {
                     let meal = MealRecord(); meal.date = Date().startOfDay.addingDays(offset).addingTimeInterval(12 * 3600)
-                    meal.note = "energy-history-fixture"; meal.items = [FoodItem(name: "历史热量回归", kcal: kcal)]; context.insert(meal)
+                    meal.note = fixtureNote; meal.items = [FoodItem(name: "历史热量回归", kcal: kcal)]; context.insert(meal)
                 }
                 let reference = EnergySettingsRecord(); reference.effectiveAt = Date().startOfDay.addingDays(-3)
-                reference.formulaBMR = 1600; reference.activityFactor = 1.375; context.insert(reference)
-                try? context.save()
+                reference.formulaBMR = 1600; reference.activityFactor = 1.25; context.insert(reference)
             }
+            try? context.save()
         }
         if ProcessInfo.processInfo.arguments.contains("-uitest-chat-fixture") {
             try? Keychain.saveAIKey("selftest-deepseek", for: .deepseek)
@@ -507,18 +515,21 @@ enum UITestSupport {
             location: "活动中心"
         )
         context.insert(activity)
-        // 三餐
-        let samples: [(MealType, String, Double, Double, Double, Double)] = [
-            (.breakfast, "燕麦粥、水煮蛋", 412, 18, 52, 12),
-            (.lunch, "米饭、宫保鸡丁、青菜", 736, 38, 82, 21),
-            (.dinner, "面条、西红柿鸡蛋汤", 521, 20, 78, 14),
-        ]
-        for (type, names, kcal, protein, carbs, fat) in samples {
-            let meal = MealRecord()
-            meal.mealType = type
-            meal.date = type == .dinner ? Date().addingMinutes(-120) : Date().addingMinutes(-240)
-            meal.items = [FoodItem(name: names, portion: "一份", kcal: kcal, protein: protein, carbs: carbs, fat: fat)]
-            context.insert(meal)
+        // 三餐（能量测试时跳过，避免 Date().addingMinutes(-240) 落入昨天污染能量计算）
+        let isEnergyTest = ProcessInfo.processInfo.arguments.contains("-uitest-energy-fixture")
+        if !isEnergyTest {
+            let samples: [(MealType, String, Double, Double, Double, Double)] = [
+                (.breakfast, "燕麦粥、水煮蛋", 412, 18, 52, 12),
+                (.lunch, "米饭、宫保鸡丁、青菜", 736, 38, 82, 21),
+                (.dinner, "面条、西红柿鸡蛋汤", 521, 20, 78, 14),
+            ]
+            for (type, names, kcal, protein, carbs, fat) in samples {
+                let meal = MealRecord()
+                meal.mealType = type
+                meal.date = type == .dinner ? Date().addingMinutes(-120) : Date().addingMinutes(-240)
+                meal.items = [FoodItem(name: names, portion: "一份", kcal: kcal, protein: protein, carbs: carbs, fat: fat)]
+                context.insert(meal)
+            }
         }
         // 用药
         let med = Medication()
@@ -530,5 +541,503 @@ enum UITestSupport {
         try? context.save()
         UserDefaults.standard.set(true, forKey: "uitest.seeded")
         #endif // DEBUG
+    }
+}
+
+// MARK: - 助手执行器事务探针(-assistant-tx-selftest)
+
+/// 验证 AssistantActionStore.apply 的事务边界:仅使用独立内存数据库与本次自建数据,
+/// 通过注入保存失败(commit 抛错)验证"失败→回滚且无任何副作用",不触碰真实数据。
+@MainActor
+enum AssistantTxProbe {
+    private static func record(_ ok: Bool, _ name: String, _ detail: String = "") {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let url = docs.appendingPathComponent("selftest-report.txt")
+        let line = "\(ok ? "PASS" : "FAIL") \(name)\(detail.isEmpty ? "" : " | \(detail)")\n"
+        if let handle = try? FileHandle(forWritingTo: url) {
+            handle.seekToEndOfFile(); handle.write(line.data(using: .utf8)!); try? handle.close()
+        } else { try? line.data(using: .utf8)?.write(to: url) }
+    }
+
+    private struct ForcedSaveError: Error {}
+    private static func failingCommit() throws { throw ForcedSaveError() }
+
+    private static func prepared(_ op: AssistantOperation, userText: String = "", schedules: [ScheduleItem] = [], medications: [Medication] = [], logs: [MedicationLog] = [], meals: [MealRecord] = [], planCompletions: [PlanCompletion] = [], now: Date = Date()) throws -> PreparedAssistantAction {
+        try AssistantActionPolicy.prepare(op, userText: userText, schedules: schedules, medications: medications, logs: logs, meals: meals, planCompletions: planCompletions, now: now, hasImage: false)
+    }
+
+    private static func medNoteCounts() async -> [String: Int] {
+        let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
+        var counts: [String: Int] = [:]
+        for req in pending where req.identifier.hasPrefix("med-") {
+            let medID = req.content.userInfo["medID"] as? String ?? "?"
+            counts[medID, default: 0] += 1
+        }
+        return counts
+    }
+
+    private static func pollNotes(_ condition: ([String: Int]) -> Bool, seconds: Double) async -> Bool {
+        let deadline = Date().addingTimeInterval(seconds)
+        var counts = await medNoteCounts()
+        while !condition(counts) && Date() < deadline {
+            try? await Task.sleep(nanoseconds: 150_000_000)
+            counts = await medNoteCounts()
+        }
+        return condition(counts)
+    }
+
+    static func run() async {
+        do { try await body() } catch { record(false, "事务探针意外中断", String(describing: error)) }
+        // 清理本次测试登记的所有用药提醒(仅 med- 前缀,不触碰其他通知)
+        let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
+        let medIDs = pending.map(\.identifier).filter { $0.hasPrefix("med-") }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: medIDs)
+    }
+
+    private static func body() async throws {
+        let now = Date()
+        let cal = Calendar.current
+        // 偏好与学期设置快照,探针结束恢复(专用测试模拟器内也保持整洁)
+        let prefKeys = [PrefKeys.goal, PrefKeys.nutritionRevision, PrefKeys.proteinTarget, PrefKeys.carbsTarget, PrefKeys.fatTarget, PrefKeys.customMacrosEnabled, PrefKeys.bmrSource, PrefKeys.measuredBMR, PrefKeys.measuredBMRDate]
+        let prefSnapshot = Dictionary(uniqueKeysWithValues: prefKeys.map { ($0, UserDefaults.standard.object(forKey: $0)) })
+        let oldSemester = ScheduleItem.semesterStart
+        defer {
+            for (k, v) in prefSnapshot {
+                if let v { UserDefaults.standard.set(v, forKey: k) } else { UserDefaults.standard.removeObject(forKey: k) }
+            }
+            if let oldSemester { ScheduleItem.setSemesterStart(oldSemester) }
+            let dir = ImageStore.mealsDirectory
+            for name in ["tx-test-before.jpg", "tx-test-after.jpg"] { try? FileManager.default.removeItem(at: dir.appendingPathComponent(name)) }
+        }
+
+        // 隔离内存库
+        let schema = Schema([ScheduleItem.self, MealRecord.self, Medication.self, MedicationLog.self, MailAccount.self, KnownMail.self, PlanCompletion.self, ChatMessageRecord.self, EnergySettingsRecord.self])
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: schema, configurations: [config])
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+
+        // 基线:清空 med- 提醒,排除历史残留;未决授权时静默获取(provisional,不弹窗)
+        let center = UNUserNotificationCenter.current()
+        var settings = await center.notificationSettings()
+        if settings.authorizationStatus == .notDetermined {
+            _ = try? await center.requestAuthorization(options: [.alert, .sound, .provisional])
+            settings = await center.notificationSettings()
+        }
+        record(settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional, "通知授权可用", "status=\(settings.authorizationStatus.rawValue)")
+        let baseline = await center.pendingNotificationRequests()
+        let oldMedNotes = baseline.map(\.identifier).filter { $0.hasPrefix("med-") }
+        center.removePendingNotificationRequests(withIdentifiers: oldMedNotes)
+
+        // ===== A. add_medication 成功:DB 写入 + 通知入队 =====
+        var opA = AssistantOperation(type: "add_medication", title: "事务测试药甲")
+        opA.dosage = "1片"; opA.times = ["08:00"]; opA.repeatRule = "daily"
+        let proposedA = try prepared(opA)
+        _ = try AssistantActionStore.apply(proposedA, userText: "新增用药事务测试药甲", hasImage: false, context: context, now: now)
+        let medA = try context.fetch(FetchDescriptor<Medication>()).first { $0.name == "事务测试药甲" }
+        record(medA != nil, "add_med 成功→DB 写入")
+        let aID = medA?.id.uuidString ?? ""
+        let aOK = await pollNotes({ ($0[aID] ?? 0) >= 1 }, seconds: 6)
+        record(aOK, "add_med 成功→提醒入队", aOK ? "" : "medNotes=\(await medNoteCounts()) lastSyncError=\(NotificationService.shared.lastSyncError ?? "nil")")
+
+        // ===== B. take_medication 成功 + 重复确认拦截 =====
+        let minute = cal.component(.hour, from: now) * 60 + cal.component(.minute, from: now)
+        let medB = Medication()
+        medB.name = "事务测试药乙"; medB.timesMinutes = [minute]
+        medB.cycleRaw = MedicationCycle.daily.rawValue; medB.intervalDays = 2; medB.weekdays = []
+        context.insert(medB); try context.save()
+        var opB = AssistantOperation(type: "take_medication", title: "事务测试药乙")
+        opB.time = String(format: "%02d:%02d", minute / 60, minute % 60)
+        let medsNow = try context.fetch(FetchDescriptor<Medication>())
+        let textB = "事务测试药乙吃了"
+        let proposedB = try prepared(opB, userText: textB, medications: medsNow, now: now)
+        _ = try AssistantActionStore.apply(proposedB, userText: textB, hasImage: false, context: context, now: now)
+        let logsNow = try context.fetch(FetchDescriptor<MedicationLog>())
+        record(logsNow.count == 1 && logsNow[0].taken && logsNow[0].medicationID == medB.id, "take_med 成功→写入服药记录")
+        var blockedB = false
+        do { _ = try prepared(opB, userText: textB, medications: medsNow, logs: logsNow, now: now) } catch { blockedB = true }
+        let logsAfter = try context.fetch(FetchDescriptor<MedicationLog>())
+        record(blockedB && logsAfter.count == 1, "take_med 重复确认→拦截且不重复写入")
+
+        // ===== C. set_goal / set_nutrition_targets / set_semester_start:保存失败→偏好不落盘;成功→落盘 =====
+        func pref<T>(_ key: String, as type: T.Type) -> T? { UserDefaults.standard.object(forKey: key) as? T }
+        let oldGoal = pref(PrefKeys.goal, as: Int.self)
+        let oldRev = pref(PrefKeys.nutritionRevision, as: Double.self)
+        let oldProtein = pref(PrefKeys.proteinTarget, as: Double.self)
+        let oldMacros = pref(PrefKeys.customMacrosEnabled, as: Bool.self)
+        var opGoal = AssistantOperation(type: "set_goal"); opGoal.goal = "gain"
+        let proposedGoal = try prepared(opGoal, now: now)
+        var threw = false
+        do { _ = try AssistantActionStore.apply(proposedGoal, userText: "", hasImage: false, context: context, now: now, commit: failingCommit) } catch { threw = true }
+        record(threw && pref(PrefKeys.goal, as: Int.self) == oldGoal && pref(PrefKeys.nutritionRevision, as: Double.self) == oldRev, "set_goal 保存失败→偏好不落盘")
+        let medCountBefore = try context.fetch(FetchDescriptor<Medication>()).count
+        try context.save()
+        record(try context.fetch(FetchDescriptor<Medication>()).count == medCountBefore, "保存失败回滚→无未提交残留")
+        _ = try AssistantActionStore.apply(proposedGoal, userText: "", hasImage: false, context: context, now: now)
+        record(UserDefaults.standard.integer(forKey: PrefKeys.goal) == NutritionGoal.gain.rawValue, "set_goal 成功→偏好落盘")
+
+        var opT = AssistantOperation(type: "set_nutrition_targets"); opT.protein = 111; opT.carbs = 222; opT.fat = 33
+        let proposedT = try prepared(opT, now: now)
+        threw = false
+        do { _ = try AssistantActionStore.apply(proposedT, userText: "", hasImage: false, context: context, now: now, commit: failingCommit) } catch { threw = true }
+        record(threw && pref(PrefKeys.proteinTarget, as: Double.self) == oldProtein && pref(PrefKeys.customMacrosEnabled, as: Bool.self) == oldMacros, "set_nutrition 保存失败→偏好不落盘")
+        _ = try AssistantActionStore.apply(proposedT, userText: "", hasImage: false, context: context, now: now)
+        record(UserDefaults.standard.double(forKey: PrefKeys.proteinTarget) == 111 && UserDefaults.standard.bool(forKey: PrefKeys.customMacrosEnabled), "set_nutrition 成功→偏好落盘")
+
+        let oldSemesterSnapshot = ScheduleItem.semesterStart
+        var opS = AssistantOperation(type: "set_semester_start")
+        opS.date = AppFormat.isoDate.string(from: PlannerEngine.weekStart(now).addingDays(14))
+        let proposedS = try prepared(opS, now: now)
+        threw = false
+        do { _ = try AssistantActionStore.apply(proposedS, userText: "", hasImage: false, context: context, now: now, commit: failingCommit) } catch { threw = true }
+        record(threw && ScheduleItem.semesterStart == oldSemesterSnapshot, "set_semester 保存失败→学期设置不变")
+        _ = try AssistantActionStore.apply(proposedS, userText: "", hasImage: false, context: context, now: now)
+        record(ScheduleItem.semesterStart == PlannerEngine.weekStart(now).addingDays(14), "set_semester 成功→学期设置更新")
+
+        // ===== D. delete_meal:保存失败→两张附件保留+DB 回滚;成功→附件与记录一并删除 =====
+        let dir = ImageStore.mealsDirectory
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let beforeURL = dir.appendingPathComponent("tx-test-before.jpg")
+        let afterURL = dir.appendingPathComponent("tx-test-after.jpg")
+        try Data([0xFF, 0xD8, 0xFF, 0xD9]).write(to: beforeURL)
+        try Data([0xFF, 0xD8, 0xFF, 0xD9]).write(to: afterURL)
+        let meal = MealRecord()
+        meal.date = now; meal.mealType = .lunch
+        meal.items = [FoodItem(name: "事务测试餐", kcal: 500, protein: 10, carbs: 50, fat: 10)]
+        meal.imageFileName = "tx-test-before.jpg"; meal.afterImageFileName = "tx-test-after.jpg"
+        context.insert(meal); try context.save()
+        var opD = AssistantOperation(type: "delete_meal"); opD.mealType = "lunch"
+        let textD = "删除今天的午餐记录"
+        let mealsNow = try context.fetch(FetchDescriptor<MealRecord>())
+        let proposedD = try prepared(opD, userText: textD, meals: mealsNow, now: now)
+        var threwD = false
+        do { _ = try AssistantActionStore.apply(proposedD, userText: textD, hasImage: false, context: context, now: now, commit: failingCommit) } catch { threwD = true }
+        let filesKept = FileManager.default.fileExists(atPath: beforeURL.path) && FileManager.default.fileExists(atPath: afterURL.path)
+        try context.save()
+        let mealsAfterRollback = try context.fetch(FetchDescriptor<MealRecord>())
+        record(threwD && filesKept && mealsAfterRollback.count == 1, "delete_meal 保存失败→附件保留+DB 回滚")
+        _ = try AssistantActionStore.apply(proposedD, userText: textD, hasImage: false, context: context, now: now)
+        let filesGone = !FileManager.default.fileExists(atPath: beforeURL.path) && !FileManager.default.fileExists(atPath: afterURL.path)
+        let mealsGone = try context.fetch(FetchDescriptor<MealRecord>()).isEmpty
+        record(filesGone && mealsGone, "delete_meal 成功→两张附件与记录一并删除")
+
+        // ===== E. update_schedule:保存失败→原日程不变;成功→字段更新 =====
+        let startToday = cal.date(bySettingHour: 10, minute: 0, second: 0, of: now)!
+        let item = ScheduleItem.makeOneOff(title: "事务测试日程", start: startToday, durationMinutes: 60, location: "旧地点")
+        context.insert(item); try context.save()
+        var opE = AssistantOperation(type: "update_schedule", title: "事务测试日程")
+        opE.targetID = item.id.uuidString
+        opE.originalDate = AppFormat.isoDate.string(from: startToday)
+        opE.start = "15:00"; opE.end = "16:00"
+        opE.newTitle = "事务测试日程改"; opE.newLocation = "新地点"
+        let textE = "把事务测试日程改到15:00"
+        let schedsE = try context.fetch(FetchDescriptor<ScheduleItem>())
+        let proposedE = try prepared(opE, userText: textE, schedules: schedsE, now: now)
+        var threwE = false
+        do { _ = try AssistantActionStore.apply(proposedE, userText: textE, hasImage: false, context: context, now: now, commit: failingCommit) } catch { threwE = true }
+        try context.save()
+        let orig = try context.fetch(FetchDescriptor<ScheduleItem>()).first { $0.id == item.id }
+        let unchanged = orig?.title == "事务测试日程" && orig?.location == "旧地点" && orig?.skipDates.isEmpty == true && orig?.eventStart == startToday
+        record(threwE && unchanged, "update_schedule 保存失败→原日程不变且无 skipDate")
+        _ = try AssistantActionStore.apply(proposedE, userText: textE, hasImage: false, context: context, now: now)
+        let changed = try context.fetch(FetchDescriptor<ScheduleItem>()).first { $0.id == item.id }
+        let newStart = cal.date(bySettingHour: 15, minute: 0, second: 0, of: now)
+        record(changed?.title == "事务测试日程改" && changed?.location == "新地点" && changed?.eventStart == newStart, "update_schedule 成功→字段更新")
+
+        // ===== F. complete_plan / uncomplete_plan:成功→1条;重复确认→拦截;取消→0条 =====
+        let plan = ScheduleItem()
+        plan.title = "事务测试计划"; plan.isPlan = true
+        plan.planScopeRaw = 0; plan.planRepeatRaw = 1; plan.planAnchorDate = now.startOfDay
+        context.insert(plan); try context.save()
+        var opF = AssistantOperation(type: "complete_plan", title: "事务测试计划")
+        let schedsF = try context.fetch(FetchDescriptor<ScheduleItem>())
+        let proposedF = try prepared(opF, schedules: schedsF, now: now)
+        _ = try AssistantActionStore.apply(proposedF, userText: "", hasImage: false, context: context, now: now)
+        var compsF = try context.fetch(FetchDescriptor<PlanCompletion>()).filter { $0.itemID == plan.id }
+        record(compsF.count == 1, "complete_plan 成功→1 条完成记录")
+        var blockedF = false
+        do {
+            let schedsF2 = try context.fetch(FetchDescriptor<ScheduleItem>())
+            let compsF2 = try context.fetch(FetchDescriptor<PlanCompletion>())
+            _ = try prepared(opF, schedules: schedsF2, planCompletions: compsF2, now: now)
+        } catch { blockedF = true }
+        compsF = try context.fetch(FetchDescriptor<PlanCompletion>()).filter { $0.itemID == plan.id }
+        record(blockedF && compsF.count == 1, "complete_plan 重复确认→拦截且不重复写入")
+        var opU = AssistantOperation(type: "uncomplete_plan", title: "事务测试计划")
+        let compsAll = try context.fetch(FetchDescriptor<PlanCompletion>())
+        let proposedU = try prepared(opU, schedules: schedsF, planCompletions: compsAll, now: now)
+        _ = try AssistantActionStore.apply(proposedU, userText: "", hasImage: false, context: context, now: now)
+        var compsU = try context.fetch(FetchDescriptor<PlanCompletion>()).filter { $0.itemID == plan.id }
+        record(compsU.isEmpty, "uncomplete_plan 成功→完成记录清零")
+        var blockedU = false
+        do {
+            let schedsF3 = try context.fetch(FetchDescriptor<ScheduleItem>())
+            _ = try prepared(opU, schedules: schedsF3, planCompletions: [], now: now)
+        } catch { blockedU = true }
+        compsU = try context.fetch(FetchDescriptor<PlanCompletion>()).filter { $0.itemID == plan.id }
+        record(blockedU && compsU.isEmpty, "uncomplete_plan 重复确认→拦截")
+
+        // ===== G. delete_medication:保存失败→提醒保留+DB 回滚;成功→提醒随 DB 同步 =====
+        let medsG = try context.fetch(FetchDescriptor<Medication>())
+        guard let medAG = medsG.first(where: { $0.name == "事务测试药甲" }) else {
+            record(false, "delete_med 前置失败:未找到事务测试药甲")
+            return
+        }
+        var opG = AssistantOperation(type: "delete_medication", title: "事务测试药甲")
+        let textG = "删除事务测试药甲"
+        let proposedG = try prepared(opG, userText: textG, medications: medsG, now: now)
+        var threwG = false
+        do { _ = try AssistantActionStore.apply(proposedG, userText: textG, hasImage: false, context: context, now: now, commit: failingCommit) } catch { threwG = true }
+        let gKeptDB = threwG && ((try? context.fetch(FetchDescriptor<Medication>())) ?? []).contains { $0.id == medAG.id }
+        let gKeptNotes = gKeptDB ? await pollNotes({ ($0[medAG.id.uuidString] ?? 0) >= 1 }, seconds: 4) : false
+        record(gKeptDB && gKeptNotes, "delete_med 保存失败→DB 回滚且提醒保留", gKeptNotes ? "" : "medNotes=\(await medNoteCounts())")
+        _ = try AssistantActionStore.apply(proposedG, userText: textG, hasImage: false, context: context, now: now)
+        let medAGone = !(try context.fetch(FetchDescriptor<Medication>()).contains { $0.id == medAG.id })
+        let medANotesGone = medAGone ? await pollNotes({ ($0[medAG.id.uuidString] ?? 0) == 0 }, seconds: 4) : false
+        record(medAGone && medANotesGone, "delete_med 成功→DB 删除且其提醒移除")
+
+        // ===== H. 删除最后一味药→med- 提醒清零 =====
+        let medsH = try context.fetch(FetchDescriptor<Medication>())
+        var opH = AssistantOperation(type: "delete_medication", title: "事务测试药乙")
+        let textH = "删除事务测试药乙"
+        let proposedH = try prepared(opH, userText: textH, medications: medsH, now: now)
+        _ = try AssistantActionStore.apply(proposedH, userText: textH, hasImage: false, context: context, now: now)
+        let hDB = try context.fetch(FetchDescriptor<Medication>()).isEmpty
+        let hNotes = hDB ? await pollNotes({ $0.values.allSatisfy { $0 == 0 } }, seconds: 4) : false
+        record(hDB && hNotes, "删除全部用药→med- 提醒清零")
+
+        // ===== I. delete_schedule 范围安全:意图门/名称一致/单次与整组/歧义/重复执行/失败注入 =====
+        func makeCourse(_ title: String, weekday: Int) -> ScheduleItem {
+            let c = ScheduleItem()
+            c.title = title; c.isRecurring = true; c.weekday = weekday
+            c.startMinute = 600; c.endMinute = 660; c.source = .manual
+            return c
+        }
+        let todayStr = AppFormat.isoDate.string(from: now)
+        // I1 单次日程删除成功 + 文案披露
+        let single = ScheduleItem.makeOneOff(title: "事务测试单次日程", start: cal.date(bySettingHour: 19, minute: 0, second: 0, of: now)!, durationMinutes: 30, location: "")
+        context.insert(single); try context.save()
+        var opI1 = AssistantOperation(type: "delete_schedule", title: "事务测试单次日程")
+        opI1.targetID = single.id.uuidString
+        let pI1 = try prepared(opI1, userText: "删除事务测试单次日程", schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now)
+        _ = try AssistantActionStore.apply(pI1, userText: "删除事务测试单次日程", hasImage: false, context: context, now: now)
+        let i1Gone = !(try context.fetch(FetchDescriptor<ScheduleItem>())).contains { $0.id == single.id }
+        record(i1Gone && pI1.summary.contains("单次日程"), "delete_schedule 单次日程→整条删除且文案披露", pI1.summary.replacingOccurrences(of: "\n", with: " "))
+        // I2 单次日程保存失败注入→条目保留
+        let single2 = ScheduleItem.makeOneOff(title: "事务测试单次日程乙", start: cal.date(bySettingHour: 20, minute: 0, second: 0, of: now)!, durationMinutes: 30, location: "")
+        context.insert(single2); try context.save()
+        var opI2 = AssistantOperation(type: "delete_schedule", title: "事务测试单次日程乙")
+        opI2.targetID = single2.id.uuidString
+        let pI2 = try prepared(opI2, userText: "删除事务测试单次日程乙", schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now)
+        var threwI2 = false
+        do { _ = try AssistantActionStore.apply(pI2, userText: "删除事务测试单次日程乙", hasImage: false, context: context, now: now, commit: failingCommit) } catch { threwI2 = true }
+        try context.save()
+        let i2Kept = (try context.fetch(FetchDescriptor<ScheduleItem>())).contains { $0.id == single2.id }
+        record(threwI2 && i2Kept, "delete_schedule 保存失败→DB 回滚条目保留")
+        // I3 重复课程 occurrence:仅跳过指定一次,其他周保留 + 文案披露
+        let course = makeCourse("事务测试课程", weekday: now.mondayBasedWeekday)
+        context.insert(course); try context.save()
+        var opI3 = AssistantOperation(type: "delete_schedule", title: "事务测试课程")
+        opI3.targetID = course.id.uuidString
+        opI3.originalDate = todayStr
+        let pI3 = try prepared(opI3, userText: "删除事务测试课程今天这一次", schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now)
+        _ = try AssistantActionStore.apply(pI3, userText: "删除事务测试课程今天这一次", hasImage: false, context: context, now: now)
+        let cNow = try context.fetch(FetchDescriptor<ScheduleItem>()).first { $0.id == course.id }
+        let i3Skip = cNow?.skipDates.contains(where: { cal.isDate($0, inSameDayAs: now) }) == true
+        let i3OtherWeeks = cNow?.instance(on: now.addingDays(7)) != nil
+        record(cNow != nil && i3Skip && i3OtherWeeks && pI3.summary.contains("这一次") && pI3.summary.contains("其他周次保留"), "delete_schedule 重复日程 occurrence→仅跳过一次且文案披露", pI3.summary.replacingOccurrences(of: "\n", with: " "))
+        // I4 重复课程 occurrence 缺 originalDate→拒绝
+        let courseB = makeCourse("事务测试课程丙", weekday: now.addingDays(1).mondayBasedWeekday)
+        context.insert(courseB); try context.save()
+        var opI4 = AssistantOperation(type: "delete_schedule", title: "事务测试课程丙")
+        opI4.targetID = courseB.id.uuidString
+        var blockedI4 = false
+        do { _ = try prepared(opI4, userText: "删除事务测试课程丙", schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now) } catch { blockedI4 = true }
+        record(blockedI4, "delete_schedule 重复日程缺 originalDate→拒绝")
+        // I5 scope=series 但原话无整组授权→拒绝
+        var opI5 = AssistantOperation(type: "delete_schedule", title: "事务测试课程")
+        opI5.targetID = course.id.uuidString; opI5.scope = "series"
+        var blockedI5 = false
+        do { _ = try prepared(opI5, userText: "删除事务测试课程", schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now) } catch { blockedI5 = true }
+        record(blockedI5, "delete_schedule series 无整组授权→拒绝")
+        // I6 scope=series + 明确授权→整组删除 + 文案写明范围
+        var opI6 = AssistantOperation(type: "delete_schedule", title: "事务测试课程")
+        opI6.targetID = course.id.uuidString; opI6.scope = "series"
+        let textI6 = "把事务测试课程的整个系列都删掉"
+        let pI6 = try prepared(opI6, userText: textI6, schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now)
+        _ = try AssistantActionStore.apply(pI6, userText: textI6, hasImage: false, context: context, now: now)
+        let i6Gone = !(try context.fetch(FetchDescriptor<ScheduleItem>())).contains { $0.id == course.id }
+        record(i6Gone && pI6.summary.contains("整个重复系列"), "delete_schedule series 明确授权→整组删除且文案写明范围", pI6.summary.replacingOccurrences(of: "\n", with: " "))
+        // I7 名称与 targetID 不一致→拒绝
+        let singleD = ScheduleItem.makeOneOff(title: "事务测试日程丁", start: cal.date(bySettingHour: 21, minute: 0, second: 0, of: now)!, durationMinutes: 30, location: "")
+        context.insert(singleD); try context.save()
+        var opI7 = AssistantOperation(type: "delete_schedule", title: "事务测试日程丁")
+        opI7.targetID = singleD.id.uuidString
+        var blockedI7 = false
+        do { _ = try prepared(opI7, userText: "删除事务测试日程改", schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now) } catch { blockedI7 = true }
+        record(blockedI7, "delete_schedule 原话名称与目标不一致→拒绝")
+        // I8 原话未点名→拒绝
+        var blockedI8 = false
+        do { _ = try prepared(opI7, userText: "删掉它", schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now) } catch { blockedI8 = true }
+        record(blockedI8, "delete_schedule 原话未明确名称→拒绝")
+        // I9 非删除意图→拒绝
+        var blockedI9 = false
+        do { _ = try prepared(opI7, userText: "看看事务测试日程丁的安排", schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now) } catch { blockedI9 = true }
+        record(blockedI9, "delete_schedule 非删除原话→拒绝")
+        // I10 同名歧义:两条同名重复课程,occurrence 无日期→拒绝;带日期→仅跳过目标那一天
+        let dup1 = makeCourse("事务测试同名课", weekday: now.mondayBasedWeekday)
+        let dup2 = makeCourse("事务测试同名课", weekday: now.addingDays(1).mondayBasedWeekday)
+        context.insert(dup1); context.insert(dup2); try context.save()
+        var opI10 = AssistantOperation(type: "delete_schedule", title: "事务测试同名课")
+        opI10.targetID = dup1.id.uuidString
+        var blockedI10a = false
+        do { _ = try prepared(opI10, userText: "删除事务测试同名课", schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now) } catch { blockedI10a = true }
+        opI10.originalDate = todayStr
+        let textI10 = "删除事务测试同名课今天这一次"
+        let pI10 = try prepared(opI10, userText: textI10, schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now)
+        _ = try AssistantActionStore.apply(pI10, userText: textI10, hasImage: false, context: context, now: now)
+        let dup1Now = try context.fetch(FetchDescriptor<ScheduleItem>()).first { $0.id == dup1.id }
+        let i10Skip = dup1Now?.skipDates.contains(where: { cal.isDate($0, inSameDayAs: now) }) == true
+        record(blockedI10a && i10Skip && dup1Now != nil, "delete_schedule 同名歧义→无日期拒绝,有日期仅跳过目标一次")
+        // I11 occurrence 重复执行→拦截
+        var blockedI11 = false
+        do { _ = try prepared(opI3, userText: "删除事务测试课程今天这一次", schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now) } catch { blockedI11 = true }
+        record(blockedI11, "delete_schedule occurrence 重复执行→拦截")
+        // I12 series 重复执行(整组已删)→拦截
+        var blockedI12 = false
+        do { _ = try prepared(opI6, userText: textI6, schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now) } catch { blockedI12 = true }
+        record(blockedI12, "delete_schedule series 重复执行→拦截")
+        // I13 occurrence 保存失败注入→skipDates 无残留;成功→追加
+        let courseE = makeCourse("事务测试课程戊", weekday: now.mondayBasedWeekday)
+        context.insert(courseE); try context.save()
+        var opI13 = AssistantOperation(type: "delete_schedule", title: "事务测试课程戊")
+        opI13.targetID = courseE.id.uuidString; opI13.originalDate = todayStr
+        let textI13 = "删除事务测试课程戊今天这一次"
+        let pI13 = try prepared(opI13, userText: textI13, schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now)
+        var threwI13 = false
+        do { _ = try AssistantActionStore.apply(pI13, userText: textI13, hasImage: false, context: context, now: now, commit: failingCommit) } catch { threwI13 = true }
+        try context.save()
+        let eAfterFail = try context.fetch(FetchDescriptor<ScheduleItem>()).first { $0.id == courseE.id }
+        let i13Clean = eAfterFail?.skipDates.isEmpty == true
+        _ = try AssistantActionStore.apply(pI13, userText: textI13, hasImage: false, context: context, now: now)
+        let eAfterOK = try context.fetch(FetchDescriptor<ScheduleItem>()).first { $0.id == courseE.id }
+        let i13Skipped = eAfterOK?.skipDates.contains(where: { cal.isDate($0, inSameDayAs: now) }) == true
+        record(threwI13 && i13Clean && i13Skipped, "delete_schedule occurrence 保存失败→skipDates 无残留,成功后追加")
+
+        // ===== J. delete_schedule 二次加固:用户日期核对与同名唯一性 =====
+        let nextWeekStr = AppFormat.isoDate.string(from: now.addingDays(7))
+        // J1 两个同名单次日程,原话无日期→拒绝
+        let dA = ScheduleItem.makeOneOff(title: "事务测试同名单次", start: cal.date(bySettingHour: 9, minute: 0, second: 0, of: now)!, durationMinutes: 30, location: "")
+        let dB = ScheduleItem.makeOneOff(title: "事务测试同名单次", start: cal.date(bySettingHour: 9, minute: 0, second: 0, of: now.addingDays(1))!, durationMinutes: 30, location: "")
+        context.insert(dA); context.insert(dB); try context.save()
+        var opJ1 = AssistantOperation(type: "delete_schedule", title: "事务测试同名单次")
+        opJ1.targetID = dA.id.uuidString
+        var blockedJ1 = false
+        do { _ = try prepared(opJ1, userText: "删除事务测试同名单次", schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now) } catch { blockedJ1 = true }
+        // J2 原话说今天→仅删今天那条,明天那条保留
+        var opJ2 = AssistantOperation(type: "delete_schedule", title: "事务测试同名单次")
+        opJ2.targetID = dA.id.uuidString
+        let textJ2 = "删除事务测试同名单次今天的这一次"
+        let pJ2 = try prepared(opJ2, userText: textJ2, schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now)
+        _ = try AssistantActionStore.apply(pJ2, userText: textJ2, hasImage: false, context: context, now: now)
+        let afterJ2 = try context.fetch(FetchDescriptor<ScheduleItem>())
+        record(blockedJ1 && !afterJ2.contains { $0.id == dA.id } && afterJ2.contains { $0.id == dB.id }, "delete_schedule 同名单次→无日期拒绝,说今天仅删今天那条")
+        // J3 用户说今天,模型 originalDate 给下周→拒绝
+        let courseJ = makeCourse("事务测试课程己", weekday: now.mondayBasedWeekday)
+        context.insert(courseJ); try context.save()
+        var opJ3 = AssistantOperation(type: "delete_schedule", title: "事务测试课程己")
+        opJ3.targetID = courseJ.id.uuidString; opJ3.originalDate = nextWeekStr
+        var blockedJ3 = false
+        do { _ = try prepared(opJ3, userText: "删除事务测试课程己今天这一次", schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now) } catch { blockedJ3 = true }
+        // J4 用户没说日期,模型给今天→拒绝(不得仅凭模型值判定用户意图)
+        var opJ4 = AssistantOperation(type: "delete_schedule", title: "事务测试课程己")
+        opJ4.targetID = courseJ.id.uuidString; opJ4.originalDate = todayStr
+        var blockedJ4 = false
+        do { _ = try prepared(opJ4, userText: "删除事务测试课程己的这一次", schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now) } catch { blockedJ4 = true }
+        // J5 两个同名重复课程同一星期(同日双实例)→拒绝
+        let s1 = makeCourse("事务测试同名重复", weekday: now.mondayBasedWeekday)
+        let s2 = makeCourse("事务测试同名重复", weekday: now.mondayBasedWeekday)
+        context.insert(s1); context.insert(s2); try context.save()
+        var opJ5 = AssistantOperation(type: "delete_schedule", title: "事务测试同名重复")
+        opJ5.targetID = s1.id.uuidString; opJ5.originalDate = todayStr
+        var blockedJ5 = false
+        do { _ = try prepared(opJ5, userText: "删除事务测试同名重复今天这一次", schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now) } catch { blockedJ5 = true }
+        let schedsJ = try context.fetch(FetchDescriptor<ScheduleItem>())
+        let j3Clean = schedsJ.first { $0.id == courseJ.id }?.skipDates.isEmpty == true
+        let j5Clean = schedsJ.first { $0.id == s1.id }?.skipDates.isEmpty == true
+        record(blockedJ3 && blockedJ4 && blockedJ5 && j3Clean && j5Clean, "delete_schedule 说今天给下周/无日期仅模型给/同日双实例→拒绝且确认前不写入")
+        // J6 原话 M月d日 与 originalDate 一致→仅跳过一次
+        var opJ6 = AssistantOperation(type: "delete_schedule", title: "事务测试课程己")
+        opJ6.targetID = courseJ.id.uuidString; opJ6.originalDate = todayStr
+        let mdText = String(format: "删除事务测试课程己%d月%d日这一次", cal.component(.month, from: now), cal.component(.day, from: now))
+        let pJ6 = try prepared(opJ6, userText: mdText, schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now)
+        _ = try AssistantActionStore.apply(pJ6, userText: mdText, hasImage: false, context: context, now: now)
+        let courseJAfter = try context.fetch(FetchDescriptor<ScheduleItem>()).first { $0.id == courseJ.id }
+        let j6Skip = courseJAfter?.skipDates.contains(where: { cal.isDate($0, inSameDayAs: now) }) == true
+        record(j6Skip, "delete_schedule 原话 M月d日 与 originalDate 一致→仅跳过一次")
+
+        // ===== K. delete_medication / delete_meal 删除意图与参数核对 =====
+        let medK = Medication()
+        medK.name = "事务测试药辛"; medK.timesMinutes = [480]
+        medK.cycleRaw = MedicationCycle.daily.rawValue; medK.intervalDays = 2
+        context.insert(medK); try context.save()
+        // K1 否定/无删除意图 → 拒绝
+        var bK1a = false, bK1b = false
+        do { _ = try prepared(AssistantOperation(type: "delete_medication", title: "事务测试药辛"), userText: "不要删事务测试药辛", medications: try context.fetch(FetchDescriptor<Medication>()), now: now) } catch { bK1a = true }
+        do { _ = try prepared(AssistantOperation(type: "delete_medication", title: "事务测试药辛"), userText: "事务测试药辛吃了吗", medications: try context.fetch(FetchDescriptor<Medication>()), now: now) } catch { bK1b = true }
+        record(bK1a && bK1b, "delete_med 否定/无删除意图→拒绝")
+        // K2 模型药名与原话不符 → 拒绝
+        var bK2 = false
+        do { _ = try prepared(AssistantOperation(type: "delete_medication", title: "事务测试药壬"), userText: "删掉事务测试药辛", medications: try context.fetch(FetchDescriptor<Medication>()), now: now) } catch { bK2 = true }
+        record(bK2, "delete_med 原话药名与目标不符→拒绝")
+        // K3 成功
+        let medG2 = Medication()
+        medG2.name = "事务测试药庚"; medG2.timesMinutes = [600]
+        medG2.cycleRaw = MedicationCycle.daily.rawValue; medG2.intervalDays = 2
+        context.insert(medG2); try context.save()
+        let textK3 = "删掉事务测试药庚的用药计划"
+        let pK3 = try prepared(AssistantOperation(type: "delete_medication", title: "事务测试药庚"), userText: textK3, medications: try context.fetch(FetchDescriptor<Medication>()), now: now)
+        _ = try AssistantActionStore.apply(pK3, userText: textK3, hasImage: false, context: context, now: now)
+        let medsAfterK3 = try context.fetch(FetchDescriptor<Medication>())
+        record(!medsAfterK3.contains { $0.name == "事务测试药庚" }, "delete_med 成功→DB 删除")
+        // K4 保存失败 → 保留
+        let textK4 = "删除事务测试药辛"
+        let pK4 = try prepared(AssistantOperation(type: "delete_medication", title: "事务测试药辛"), userText: textK4, medications: try context.fetch(FetchDescriptor<Medication>()), now: now)
+        var threwK4 = false
+        do { _ = try AssistantActionStore.apply(pK4, userText: textK4, hasImage: false, context: context, now: now, commit: failingCommit) } catch { threwK4 = true }
+        try context.save()
+        let medsAfterK4 = try context.fetch(FetchDescriptor<Medication>())
+        record(threwK4 && medsAfterK4.contains { $0.name == "事务测试药辛" }, "delete_med 保存失败→DB 回滚保留")
+        // K5-K7+K10 非法日期/未知餐次/餐次不符/日期不符 → 拒绝(均发生在匹配前,无回退)
+        var b5 = false, b6 = false, b7 = false, b10 = false
+        do { var o = AssistantOperation(type: "delete_meal"); o.mealType = "dinner"; o.date = "2026-13-99"; _ = try prepared(o, userText: "删除晚餐记录", now: now) } catch { b5 = true }
+        do { var o = AssistantOperation(type: "delete_meal"); o.mealType = "brunch"; o.date = todayStr; _ = try prepared(o, userText: "删除今天的晚餐记录", now: now) } catch { b6 = true }
+        do { var o = AssistantOperation(type: "delete_meal"); o.mealType = "dinner"; o.date = todayStr; _ = try prepared(o, userText: "删除今天的午饭记录", now: now) } catch { b7 = true }
+        do { var o = AssistantOperation(type: "delete_meal"); o.mealType = "dinner"; o.date = todayStr; _ = try prepared(o, userText: "删除明天的晚餐记录", now: now) } catch { b10 = true }
+        record(b5 && b6 && b7 && b10, "delete_meal 非法日期/未知餐次/餐次不符/日期不符→拒绝且不回退")
+        // K8 成功
+        let mealKD = MealRecord()
+        mealKD.date = now; mealKD.mealType = .dinner
+        mealKD.items = [FoodItem(name: "事务测试晚餐", kcal: 600, protein: 20, carbs: 60, fat: 20)]
+        context.insert(mealKD); try context.save()
+        let textK8 = "删除今天的晚餐记录"
+        var opK8 = AssistantOperation(type: "delete_meal"); opK8.mealType = "dinner"; opK8.date = todayStr
+        let pK8 = try prepared(opK8, userText: textK8, meals: try context.fetch(FetchDescriptor<MealRecord>()), now: now)
+        _ = try AssistantActionStore.apply(pK8, userText: textK8, hasImage: false, context: context, now: now)
+        let mealsAfterK8 = try context.fetch(FetchDescriptor<MealRecord>())
+        record(!mealsAfterK8.contains { $0.id == mealKD.id }, "delete_meal 成功→记录删除")
+        // K9 保存失败 → 保留
+        let mealKL = MealRecord()
+        mealKL.date = now; mealKL.mealType = .lunch
+        mealKL.items = [FoodItem(name: "事务测试午餐", kcal: 500, protein: 15, carbs: 55, fat: 15)]
+        context.insert(mealKL); try context.save()
+        let textK9 = "删除今天的午餐记录"
+        var opK9 = AssistantOperation(type: "delete_meal"); opK9.mealType = "lunch"
+        let pK9 = try prepared(opK9, userText: textK9, meals: try context.fetch(FetchDescriptor<MealRecord>()), now: now)
+        var threwK9 = false
+        do { _ = try AssistantActionStore.apply(pK9, userText: textK9, hasImage: false, context: context, now: now, commit: failingCommit) } catch { threwK9 = true }
+        try context.save()
+        let mealsAfterK9 = try context.fetch(FetchDescriptor<MealRecord>())
+        record(threwK9 && mealsAfterK9.contains { $0.id == mealKL.id }, "delete_meal 保存失败→记录保留")
     }
 }

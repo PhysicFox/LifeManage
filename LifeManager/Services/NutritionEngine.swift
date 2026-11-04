@@ -86,34 +86,42 @@ enum NutritionEngine {
     ///   - meals: 当天的饮食记录
     ///   - basalHK: 当天 HealthKit 静息能量(kcal),可能为 nil(没戴表)
     ///   - activeHK: 当天活动能量(kcal),可能为 nil
-    static func summarize(meals: [MealRecord], basalHK: Double?, activeHK: Double?) -> NutritionSummary {
+    /// - Parameters:
+    ///   - dayProgress: 当天已过比例(0-1)。nil 表示完整一天(历史日/目标计算),估算值不折算;
+    ///     传入当天已过比例时,BMR/活动"全天估算"按比例折算,避免凌晨把全天预估当作当日实际消耗。
+    ///     HealthKit 实测值(当天真实累计)不折算。
+    static func summarize(meals: [MealRecord], basalHK: Double?, activeHK: Double?, dayProgress: Double? = nil) -> NutritionSummary {
         var s = NutritionSummary()
         s.intakeKcal = meals.reduce(0) { $0 + $1.totalKcal }
         s.protein = meals.reduce(0) { $0 + $1.totalProtein }
         s.carbs = meals.reduce(0) { $0 + $1.totalCarbs }
         s.fat = meals.reduce(0) { $0 + $1.totalFat }
+        func prorate(_ value: Double) -> Double {
+            guard let p = dayProgress else { return value }
+            return value * min(max(p, 0), 1)
+        }
 
         let ud = UserDefaults.standard
         let source = ud.integer(forKey: PrefKeys.bmrSource)
         let measured = ud.double(forKey: PrefKeys.measuredBMR)
 
-        // 基础代谢:优先 Watch 静息能量,无数据或用户选择公式时用公式
+        // 基础代谢:优先 Watch 静息能量,无数据或用户选择公式时用公式(全天估算按当日已过比例折算)
         if source == 2 && measured.isFinite && measured > 0 {
-            s.basalKcal = measured
+            s.basalKcal = prorate(measured)
             s.basalMeasured = true
         } else if source == 0, let basal = basalHK, basal > 0 {
             s.basalKcal = basal
         } else {
-            s.basalKcal = currentBMRFormula
+            s.basalKcal = prorate(currentBMRFormula)
             s.basalEstimated = true
             s.isEstimated = true
         }
 
-        // 活动消耗:优先 Watch 活动能量,无数据时按活动水平兜底
+        // 活动消耗:优先 Watch 活动能量,无数据时按活动水平兜底(全天估算按当日已过比例折算)
         if let active = activeHK, active >= 0 {
             s.activeKcal = active
         } else {
-            s.activeKcal = fallbackActive
+            s.activeKcal = prorate(fallbackActive)
             s.activeEstimated = true
             s.isEstimated = true
         }

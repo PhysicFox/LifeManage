@@ -37,11 +37,11 @@ def body_for(text: str, payload=None) -> str:
             "advice": "mock 评价:清淡",
         }, ensure_ascii=False)
     if "日程助手" in text and "当前待导入草稿" in text:
-        return json.dumps({"items": [{"title": "社团会议", "kind": "activity", "weekday": None, "date": "2026-11-03", "start": "18:00", "end": "19:00", "location": "图书馆", "note": "已按文字调整"}]}, ensure_ascii=False)
+        return json.dumps({"items": [{"title": "社团会议", "kind": "activity", "weekday": None, "date": (datetime.date.today() + datetime.timedelta(days=0)).isoformat(), "start": "18:00", "end": "19:00", "location": "图书馆", "note": "已按文字调整"}]}, ensure_ascii=False)
     if "日程助手" in text:
         return json.dumps({
             "items": [{"title": "社团会议", "kind": "activity", "weekday": None,
-                       "date": "2026-11-04", "start": "15:00", "end": "17:00",
+                       "date": (datetime.date.today() + datetime.timedelta(days=1)).isoformat(), "start": "15:00", "end": "17:00",
                        "location": "活动中心", "note": ""}],
         }, ensure_ascii=False)
     if "邮件分拣" in text:

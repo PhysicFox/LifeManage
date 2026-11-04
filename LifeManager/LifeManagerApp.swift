@@ -16,6 +16,11 @@ enum Persistence {
             ChatMessageRecord.self,
             EnergySettingsRecord.self,
         ])
+        // UI 测试隔离：-uitest-in-memory 使用内存数据库，不触碰真实数据
+        if ProcessInfo.processInfo.arguments.contains("-uitest-in-memory") {
+            let config = ModelConfiguration(isStoredInMemoryOnly: true)
+            return try! ModelContainer(for: schema, configurations: [config])
+        }
         let config = ModelConfiguration(isStoredInMemoryOnly: false)
         do {
             return try ModelContainer(for: schema, configurations: [config])

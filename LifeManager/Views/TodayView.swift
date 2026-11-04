@@ -29,9 +29,18 @@ struct TodayView: View {
         allMeals.filter { Calendar.current.isDate($0.date, inSameDayAs: Date()) }
     }
 
+    /// 有营养明细的餐食才计为"已记录"（与 EnergyHistoryEngine 口径一致）；
+    /// 仅有照片无营养的草稿不算已记录摄入。
+    private var recordedTodayMeals: [MealRecord] {
+        todayMeals.filter { !$0.items.isEmpty }
+    }
+
     private var summary: NutritionSummary {
         _ = nutritionRevision
-        return NutritionEngine.summarize(meals: todayMeals, basalHK: basalToday, activeHK: activeToday)
+        // 今天尚未结束:BMR/活动的全天估算按当日已过比例折算,避免凌晨把全天预估当作实际消耗
+        let day = Calendar.current.startOfDay(for: Date())
+        let progress = Date().timeIntervalSince(day) / 86400
+        return NutritionEngine.summarize(meals: recordedTodayMeals, basalHK: basalToday, activeHK: activeToday, dayProgress: progress)
     }
 
     var body: some View {
@@ -148,13 +157,21 @@ struct TodayView: View {
                     }
                 }.padding(6)
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(s.balanceKcal == 0 ? "热量平衡" : (s.balanceIsDeficit ? "当前缺口" : "当前盈余"))
-                        .font(.subheadline).foregroundStyle(.secondary)
-                    (Text(abs(s.balanceKcal).kcalText).font(.system(size: 30, weight: .bold, design: .rounded))
-                     + Text(" 千卡").font(.caption))
-                        .monospacedDigit().minimumScaleFactor(0.7)
-                    Text("圆环表示摄入目标完成度")
-                        .font(.caption2).foregroundStyle(.secondary)
+                    if recordedTodayMeals.isEmpty {
+                        Text("尚未记录饮食").font(.subheadline).foregroundStyle(.secondary)
+                        Text("记录餐食后显示缺口/盈余")
+                            .font(.caption2).foregroundStyle(.tertiary)
+                        Text("圆环表示摄入目标完成度")
+                            .font(.caption2).foregroundStyle(.secondary)
+                    } else {
+                        Text(s.balanceKcal == 0 ? "热量平衡" : (s.balanceIsDeficit ? "当前缺口" : "当前盈余"))
+                            .font(.subheadline).foregroundStyle(.secondary)
+                        (Text(abs(s.balanceKcal).kcalText).font(.system(size: 30, weight: .bold, design: .rounded))
+                         + Text(" 千卡").font(.caption))
+                            .monospacedDigit().minimumScaleFactor(0.7)
+                        Text("圆环表示摄入目标完成度")
+                            .font(.caption2).foregroundStyle(.secondary)
+                    }
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }
             energyRow(title: "总消耗", value: s.totalBurnKcal, color: Theme.move, icon: "flame.fill")

@@ -38,10 +38,10 @@
 
 - **Xcode 26.6** 位于 `/Applications/Xcode.app`;`xcode-select` 仍指向 CLT,所有 xcodebuild/xcrun 命令需带:
   `export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`(DevChecks 脚本已自动处理)
-- **真实 Team ID = `7S6LC932FZ`**(从描述文件 application-identifier 读出;证书括号里的 48FSMDKL34 **不是** Team ID!)
-  真机构建:`xcodebuild -sdk iphoneos DEVELOPMENT_TEAM=7S6LC932FZ CODE_SIGN_STYLE=Automatic build`
+- **真实 Team ID = `<TEAM_ID>`**(从描述文件 application-identifier 读出;证书括号里的 48FSMDKL34 **不是** Team ID!)
+  真机构建:`xcodebuild -sdk iphoneos DEVELOPMENT_TEAM=<TEAM_ID> CODE_SIGN_STYLE=Automatic build`
 - Bundle ID = `com.avakw1.lifemanager`(原名 com.lifemanager.app 被他人占用,已改)
-- 用户真机:iPhone 15 Pro Max(iPhone16,2),devicectl id `2ADC5F3D-5373-538E-9D7D-6159F92BA678`
+- 用户真机:iPhone 15 Pro Max(iPhone16,2),devicectl id `<真机UDID>`
 - iOS 26.5 模拟器运行时已下载;模拟器「iPhone 17」可用于测试
 - 用户磁盘曾紧张(40G→装完 Xcode 剩 30G+),注意别堆构建产物
 

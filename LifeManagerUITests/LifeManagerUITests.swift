@@ -162,7 +162,7 @@ final class LifeManagerUITests: XCTestCase {
     }
 
     func testEnergyGapHistoryAndDailyDetails() throws {
-        let app = launch(seed: true, extra: ["-uitest-tab", "0", "-uitest-energy-fixture"])
+        let app = launch(seed: true, extra: ["-uitest-in-memory", "-uitest-energy-fixture"])
         let link = app.buttons["energyHistoryLink"]
         reveal(link, in: app); link.tap()
         XCTAssertTrue(app.navigationBars["热量缺口历史"].waitForExistence(timeout: 8))
@@ -189,7 +189,7 @@ final class LifeManagerUITests: XCTestCase {
     }
 
     func testEnergyDayWeekMonthNavigation() throws {
-        let app = launch(seed: true, extra: ["-uitest-tab", "0", "-uitest-energy-fixture"])
+        let app = launch(seed: true, extra: ["-uitest-in-memory", "-uitest-energy-fixture"])
         let link = app.buttons["energyHistoryLink"]; reveal(link, in: app); link.tap()
         XCTAssertTrue(app.navigationBars["热量缺口历史"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.segmentedControls.buttons["周"].isSelected)

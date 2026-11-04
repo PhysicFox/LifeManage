@@ -26,6 +26,7 @@ struct AssistantView: View {
     @Query(sort: \ScheduleItem.createdAt) private var scheduleItems: [ScheduleItem]
     @Query(sort: \Medication.createdAt) private var medications: [Medication]
     @Query(sort: \MealRecord.date, order: .reverse) private var meals: [MealRecord]
+    @Query private var planCompletions: [PlanCompletion]
 
     @Query(sort: \ChatMessageRecord.createdAt) private var storedMessages: [ChatMessageRecord]
     @State private var pendingActions: [PreparedAssistantAction] = []
@@ -323,6 +324,38 @@ struct AssistantView: View {
             .filter { cal.isDateInToday($0.date) }
             .reduce(0.0) { $0 + $1.totalKcal }
 
+        // 计划本条目(今天及未来 7 天会发生的)
+        var planLines: [String] = []
+        for item in scheduleItems where item.isPlan {
+            let occursSoon = (0...7).contains { offset in PlannerEngine.occurs(item, on: today.addingDays(offset)) }
+            guard occursSoon else { continue }
+            let rule = PlannerEngine.description(item)
+            let done = PlannerEngine.completed(item, on: today, records: planCompletions)
+            planLines.append("  \(item.title)(\(rule))\(done ? " · 今日已完成" : "")")
+        }
+
+        // 今天饮食明细
+        var mealLines: [String] = []
+        for meal in meals where cal.isDateInToday(meal.date) {
+            let names = meal.items.map { "\($0.name) \($0.kcal.kcalText)千卡" }.joined(separator: "、")
+            mealLines.append("  \(meal.mealType.displayName) \(meal.date.asTimeString):\(names.isEmpty ? "待补充摄入" : names)")
+        }
+
+        // 营养素目标与总目标
+        var targetLines: [String] = []
+        let ud = UserDefaults.standard
+        if ud.bool(forKey: PrefKeys.customMacrosEnabled) {
+            targetLines.append("  蛋白 \(ud.double(forKey: PrefKeys.proteinTarget).smartText)g · 碳水 \(ud.double(forKey: PrefKeys.carbsTarget).smartText)g · 脂肪 \(ud.double(forKey: PrefKeys.fatTarget).smartText)g")
+        }
+        let goalRaw = ud.integer(forKey: PrefKeys.goal)
+        targetLines.append("  总目标:\(NutritionGoal(rawValue: goalRaw)?.displayName ?? "维持")")
+
+        // 学期信息
+        var semesterLine = ""
+        if let start = ScheduleItem.semesterStart, let week = ScheduleItem.weekNumberOf(today, semesterStart: start) {
+            semesterLine = " 当前是学期第 \(week) 周(学期第一周 \(start.asShortDateString))。"
+        }
+
         let weekday = AppFormat.weekdayName(today.mondayBasedWeekday)
         return AssistantContextInput(
             todayLine: "\(fmt.string(from: today)) \(weekday)",
@@ -336,7 +369,11 @@ struct AssistantView: View {
                     "repeating": item.isRecurring || (item.isPlan && item.planRepeatRaw != 0),
                     "originalDate": fmt.string(from: item.planAnchorDate ?? item.eventStart), "occurrences": occurrences]
                 return (try? JSONSerialization.data(withJSONObject: object)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
-            }
+            },
+            planLines: planLines,
+            mealLines: mealLines,
+            targetLines: targetLines,
+            semesterLine: semesterLine
         )
     }
 
@@ -363,8 +400,15 @@ extension AssistantView {
         for operation in reply.operations {
             do {
                 let action = try AssistantActionPolicy.prepare(operation, userText: userText, schedules: scheduleItems,
-                    medications: medications, logs: allLogs, hasImage: hasImage)
-                if !accepted.contains(where: { $0.signature == action.signature && $0.summary == action.summary }) { accepted.append(action) }
+                    medications: medications, logs: allLogs, meals: meals, planCompletions: planCompletions, hasImage: hasImage)
+                if AssistantActionPolicy.isAutoExecutable(operation.type) {
+                    // 自动执行层:追加/记录/设置类直接写入并回显回执
+                    if accepted.contains(where: { $0.signature == action.signature }) { continue }
+                    let receipt = try AssistantActionStore.apply(action, userText: userText, hasImage: hasImage, context: context)
+                    appendMessage(AssistantChatMessage(role: .system, text: receipt, image: nil))
+                } else if !accepted.contains(where: { $0.signature == action.signature && $0.summary == action.summary }) {
+                    accepted.append(action)
+                }
             } catch { reasons.append(error.localizedDescription) }
         }
         pendingActions = accepted

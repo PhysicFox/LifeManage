@@ -99,6 +99,12 @@ enum EnergyHistoryEngine {
         return (0..<max(1, count)).compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: offset, to: start), let next = calendar.date(byAdding: .day, value: 1, to: day) else { return nil }
             let record = sorted.last { $0.effectiveAt < min(next, now.addingTimeInterval(0.001)) }
+            // 当天尚未结束:全天估算按已过比例折算;完整天不折算;HealthKit 实测值不折算
+            let progress: Double? = calendar.isDate(day, inSameDayAs: now) ? max(0, now.timeIntervalSince(day) / 86400) : nil
+            func prorate(_ value: Double) -> Double {
+                guard let p = progress else { return value }
+                return value * min(max(p, 0), 1)
+            }
             let reference = record?.reference ?? current
             let dayMeals = byDay[day] ?? [], recorded = dayMeals.filter { !$0.items.isEmpty }
             var bmr: Double?, activity: Double?, bmrSource = "未取得", activitySource = "未取得", estimated = false
@@ -106,14 +112,14 @@ enum EnergyHistoryEngine {
                 guard let value, value.isFinite, positive ? value > 0 : value >= 0 else { return nil }; return value
             }
             let measured = reference.source == 2 ? valid(reference.measuredBMR, positive: true) : nil
-            if let measured { bmr = measured; bmrSource = "医院实测全天参考" }
+            if let measured { bmr = prorate(measured); bmrSource = "医院实测全天参考" }
             else if reference.source == 0, let health = valid(basal[day], positive: true) { bmr = health; bmrSource = "健康静息能量" }
-            else if let formula = valid(reference.formulaBMR, positive: true) { bmr = formula; bmrSource = "公式估算"; estimated = true }
+            else if let formula = valid(reference.formulaBMR, positive: true) { bmr = prorate(formula); bmrSource = "公式估算"; estimated = true }
             if let health = valid(active[day]) { activity = health; activitySource = "健康活动能量" }
             else {
                 let base = measured ?? valid(reference.formulaBMR, positive: true)
                 if let base, reference.activityFactor.isFinite, reference.activityFactor >= 1 {
-                    activity = base * (reference.activityFactor - 1); activitySource = "活动系数估算"; estimated = true
+                    activity = prorate(base) * (reference.activityFactor - 1); activitySource = "活动系数估算"; estimated = true
                 }
             }
             let usedReference = bmrSource != "健康静息能量" || activitySource != "健康活动能量"
