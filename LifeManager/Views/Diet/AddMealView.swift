@@ -91,7 +91,7 @@ struct AddMealView: View {
             }
             .sheet(isPresented: $showPrompt) {
                 NavigationStack {
-                    ScrollView { Text(MealAnalysisPrompt.comparison).textSelection(.enabled).padding() }
+                    ScrollView { Text(MealAnalysisPrompt.activeComparison).textSelection(.enabled).padding() }
                         .navigationTitle("餐前餐后 AI 提示词").navigationBarTitleDisplayMode(.inline)
                         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { showPrompt = false } } }
                 }

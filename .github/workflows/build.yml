@@ -1,0 +1,108 @@
+name: Build MyDays IPA
+
+# 手动构建；修改本文件时也运行一次，以便首次推送即验证云端环境。
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/build.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check runner Xcode and iPhone SDK
+        run: |
+          # 使用镜像维护者配置的默认 Xcode，避免按文件名误选 beta 或旧别名。
+          xcode-select -p
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun --sdk iphoneos --show-sdk-path
+
+      - name: Run core logic checks
+        run: bash DevChecks/run_checks.sh 2>&1 | tee logic-checks.log
+
+      - name: Build Release device app without Apple credentials
+        run: |
+          xcodebuild -project LifeManager.xcodeproj -scheme LifeManager \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log
+
+      - name: Preserve and verify requested HealthKit entitlement
+        run: |
+          APP=build/Build/Products/Release-iphoneos/LifeManager.app
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = com.avakw1.lifemanager
+          # ad-hoc 仅保存权限声明，不能代替 Apple 签名/描述文件；安装前仍需核对重签结果。
+          test ! -e "$APP/embedded.mobileprovision"
+          codesign --force --sign - --generate-entitlement-der \
+            --entitlements LifeManager/LifeManager.entitlements "$APP"
+          codesign --verify --strict --verbose=2 "$APP"
+          codesign --display --entitlements :- "$APP" > build-entitlements.plist
+          python3 - <<'PY'
+          import json, os, plistlib
+          from pathlib import Path
+          app = Path('build/Build/Products/Release-iphoneos/LifeManager.app')
+          info = plistlib.loads((app / 'Info.plist').read_bytes())
+          entitlements = plistlib.loads(Path('build-entitlements.plist').read_bytes())
+          assert entitlements.get('com.apple.developer.healthkit') is True, 'HealthKit entitlement missing'
+          report = {
+              'commit': os.environ['GITHUB_SHA'],
+              'run': f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              'bundleIdentifier': info['CFBundleIdentifier'],
+              'version': info.get('CFBundleShortVersionString'),
+              'build': info.get('CFBundleVersion'),
+              'minimumOS': info.get('MinimumOSVersion'),
+              'configuration': 'Release',
+              'healthKitRequested': True,
+              'signing': 'ad-hoc only; NOT ready for installation',
+              'installRequirements': 'Re-sign with the original Apple team and app identifier. Verify signed entitlements and provisioning profile before an in-place update. Do not uninstall the existing app.',
+          }
+          Path('build-info.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write('## MyDays IPA\n\n')
+              summary.write('Release build with HealthKit entitlement verified. **Local Apple signing is still required.**\n\n')
+              summary.write(f"Commit: `{report['commit']}`\n\n")
+              summary.write('Preserve the existing app identifier and signing team. Do not uninstall the phone app.\n')
+          PY
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          ditto build/Build/Products/Release-iphoneos/LifeManager.app Payload/LifeManager.app
+          zip -qry MyDays-unsigned.ipa Payload
+          shasum -a 256 MyDays-unsigned.ipa > MyDays-unsigned.ipa.sha256
+          ls -lh MyDays-unsigned.ipa
+
+      - name: Upload IPA and verification metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyDays-ipa
+          path: |
+            MyDays-unsigned.ipa
+            MyDays-unsigned.ipa.sha256
+            build-entitlements.plist
+            build-info.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyDays-build-logs
+          path: |
+            build.log
+            logic-checks.log
+          if-no-files-found: ignore
+          retention-days: 7

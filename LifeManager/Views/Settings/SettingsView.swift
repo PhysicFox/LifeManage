@@ -120,6 +120,7 @@ struct SettingsView: View {
             }
             NavigationLink("每日营养成分目标") { MacroTargetsEditor() }
             NavigationLink("基础代谢设置") { BasalMetabolismEditor() }
+            NavigationLink("热量估算提示词") { MealPromptEditor() }
         }
     }
 

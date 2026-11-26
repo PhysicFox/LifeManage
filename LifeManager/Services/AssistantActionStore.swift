@@ -105,6 +105,21 @@ enum AssistantActionStore {
                     if let f = meal.afterImageFileName { pendingFileDeletions.append(f) }
                     context.delete(meal)
                 }
+            } else if op.type == "update_medication", let medID = action.medicationID, let med = medications.first(where: { $0.id == medID }), let draft = action.medicationDraft {
+                med.name = draft.name; med.dosage = draft.dosage
+                med.timesMinutes = draft.timesMinutes; med.cycleRaw = draft.cycleRaw
+                med.weekdays = draft.weekdays; med.intervalDays = draft.intervalDays; med.note = draft.note
+                needsNotificationSync = true
+            } else if op.type == "update_meal", let mealID = action.mealUpdateID, let meal = meals.first(where: { $0.id == mealID }), let draft = action.mealDraft {
+                meal.date = draft.date; meal.mealType = draft.mealType; meal.items = draft.items
+            } else if op.type == "update_plan", let planID = action.planUpdateID, let plan = schedules.first(where: { $0.id == planID }), let draft = action.planDraft {
+                plan.title = draft.title; plan.note = draft.note
+                plan.planScopeRaw = draft.planScopeRaw; plan.planRepeatRaw = draft.planRepeatRaw; plan.planWeekdays = draft.planWeekdays
+                if draft.planHasTime {
+                    plan.planHasTime = true
+                    plan.startMinute = draft.startMinute; plan.endMinute = draft.endMinute
+                    plan.eventStart = draft.eventStart; plan.eventEnd = draft.eventEnd
+                }
             } else if op.type == "set_nutrition_targets", let targets = action.nutritionTargets {
                 pendingNutritionTargets = targets   // 设置类不触碰 DB，落盘延后到提交成功后
             } else if op.type == "set_goal", let goalRaw = action.goalRaw {

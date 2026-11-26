@@ -148,3 +148,57 @@ struct BasalMetabolismEditor: View {
         dismiss()
     }
 }
+
+/// 热量估算提示词编辑器：分析规则可编辑，输出 JSON 行由 App 固定追加。
+struct MealPromptEditor: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var mode = 0              // 0 = 餐前单图, 1 = 餐前餐后对比
+    @State private var text = ""
+    private var key: String { mode == 0 ? MealAnalysisPrompt.singleKey : MealAnalysisPrompt.comparisonKey }
+    private var defaultBody: String { mode == 0 ? MealAnalysisPrompt.defaultSingle : MealAnalysisPrompt.defaultComparison }
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("适用场景", selection: $mode) {
+                    Text("餐前单图").tag(0)
+                    Text("餐前餐后对比").tag(1)
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: mode) { _ in load() }
+            }
+            Section {
+                TextEditor(text: $text)
+                    .frame(minHeight: 220)
+                    .font(.callout)
+                    .accessibilityIdentifier("mealPromptEditor")
+                HStack {
+                    Button("恢复默认") {
+                        MealAnalysisPrompt.reset(forKey: key)
+                        load()
+                    }
+                    Spacer()
+                    Button("保存") {
+                        MealAnalysisPrompt.save(text, forKey: key)
+                        dismiss()
+                    }
+                }
+            } footer: {
+                Text("只编辑分析规则；「只输出 JSON…」输出格式行由 App 固定追加，保证结果可解析，改坏了随时可恢复默认。觉得估算偏低，可在规则里加入「宁高勿低」「按中式烹饪足量估算用油」等表述。修改对之后的估算立即生效，不影响已保存的餐食。")
+            }
+            Section("当前完整提示词预览") {
+                Text(mode == 0 ? MealAnalysisPrompt.activeSingle : MealAnalysisPrompt.activeComparison)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
+        }
+        .navigationTitle("热量估算提示词")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { load() }
+    }
+
+    private func load() {
+        text = MealAnalysisPrompt.storedBody(forKey: key) ?? defaultBody
+    }
+}

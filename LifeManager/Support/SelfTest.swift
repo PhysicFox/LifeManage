@@ -1039,5 +1039,76 @@ enum AssistantTxProbe {
         try context.save()
         let mealsAfterK9 = try context.fetch(FetchDescriptor<MealRecord>())
         record(threwK9 && mealsAfterK9.contains { $0.id == mealKL.id }, "delete_meal 保存失败→记录保留")
+
+        // ===== L. 编辑类操作(update_medication / update_meal / update_plan)端到端 =====
+        // L1 update_medication 成功:DB 变更 + 提醒重排
+        let medsL = try context.fetch(FetchDescriptor<Medication>())
+        guard let medL = medsL.first(where: { $0.name == "事务测试药辛" }) else {
+            record(false, "update_med 前置失败:未找到事务测试药辛")
+            return
+        }
+        var opL1 = AssistantOperation(type: "update_medication")
+        opL1.targetID = medL.id.uuidString; opL1.times = ["07:30"]; opL1.repeatRule = "daily"
+        let pL1 = try prepared(opL1, userText: "事务测试药辛改成七点半", medications: medsL, now: now)
+        _ = try AssistantActionStore.apply(pL1, userText: "事务测试药辛改成七点半", hasImage: false, context: context, now: now)
+        let medLAfter = try context.fetch(FetchDescriptor<Medication>()).first { $0.id == medL.id }
+        let l1DB = medLAfter?.timesMinutes == [450] && medLAfter?.cycleRaw == MedicationCycle.daily.rawValue
+        let l1Notes = l1DB ? await pollNotes({ ($0[medL.id.uuidString] ?? 0) >= 1 }, seconds: 4) : false
+        record(l1DB && l1Notes, "update_med 成功→DB 变更且提醒重排")
+        // L2 保存失败注入→回滚
+        var opL2 = AssistantOperation(type: "update_medication")
+        opL2.targetID = medL.id.uuidString; opL2.times = ["08:15"]
+        let pL2 = try prepared(opL2, userText: "事务测试药辛改成八点一刻", medications: try context.fetch(FetchDescriptor<Medication>()), now: now)
+        var threwL2 = false
+        do { _ = try AssistantActionStore.apply(pL2, userText: "事务测试药辛改成八点一刻", hasImage: false, context: context, now: now, commit: failingCommit) } catch { threwL2 = true }
+        try context.save()
+        let medL2 = try context.fetch(FetchDescriptor<Medication>()).first { $0.id == medL.id }
+        record(threwL2 && medL2?.timesMinutes == [450], "update_med 保存失败→DB 回滚")
+        // L3 update_meal 成功:明细/餐次/日期替换
+        guard let mealL = try context.fetch(FetchDescriptor<MealRecord>()).first(where: { $0.id == mealKL.id }) else {
+            record(false, "update_meal 前置失败:未找到保留的午餐记录")
+            return
+        }
+        var opL3 = AssistantOperation(type: "update_meal")
+        opL3.targetID = mealL.id.uuidString
+        opL3.foods = [AssistantFood(name: "事务测试晚餐改", kcal: 800, protein: 25, carbs: 90, fat: 20, portion: "一份")]
+        opL3.mealType = "dinner"; opL3.date = AppFormat.isoDate.string(from: now.addingDays(1))
+        let textL3 = "把那餐改成事务测试晚餐改 800 千卡，改成明天的晚餐"
+        let pL3 = try prepared(opL3, userText: textL3, meals: try context.fetch(FetchDescriptor<MealRecord>()), now: now)
+        _ = try AssistantActionStore.apply(pL3, userText: textL3, hasImage: false, context: context, now: now)
+        let mealLAfter = try context.fetch(FetchDescriptor<MealRecord>()).first { $0.id == mealL.id }
+        let l3OK = mealLAfter?.mealType == .dinner && mealLAfter?.items.first?.name == "事务测试晚餐改"
+            && (mealLAfter?.items.first?.kcal ?? 0) == 800 && mealLAfter.map({ cal.isDate($0.date, inSameDayAs: now.addingDays(1)) }) == true
+        record(l3OK, "update_meal 成功→明细/餐次/日期替换")
+        // L4 保存失败注入→回滚
+        var opL4 = AssistantOperation(type: "update_meal")
+        opL4.targetID = mealL.id.uuidString
+        opL4.foods = [AssistantFood(name: "事务测试晚餐改", kcal: 900, protein: 25, carbs: 90, fat: 20, portion: "一份")]
+        let pL4 = try prepared(opL4, userText: "改成 900 千卡", meals: try context.fetch(FetchDescriptor<MealRecord>()), now: now)
+        var threwL4 = false
+        do { _ = try AssistantActionStore.apply(pL4, userText: "改成 900 千卡", hasImage: false, context: context, now: now, commit: failingCommit) } catch { threwL4 = true }
+        try context.save()
+        let mealL4 = try context.fetch(FetchDescriptor<MealRecord>()).first { $0.id == mealL.id }
+        record(threwL4 && (mealL4?.items.first?.kcal ?? 0) == 800, "update_meal 保存失败→DB 回滚")
+        // L5 update_plan 成功:新增时段(整组)
+        guard let planL = try context.fetch(FetchDescriptor<ScheduleItem>()).first(where: { $0.id == plan.id }) else {
+            record(false, "update_plan 前置失败:未找到事务测试计划")
+            return
+        }
+        var opL5 = AssistantOperation(type: "update_plan")
+        opL5.targetID = planL.id.uuidString; opL5.start = "21:30"; opL5.end = "22:00"
+        let pL5 = try prepared(opL5, userText: "事务测试计划安排到晚上九点半", schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now)
+        _ = try AssistantActionStore.apply(pL5, userText: "事务测试计划安排到晚上九点半", hasImage: false, context: context, now: now)
+        let planLAfter = try context.fetch(FetchDescriptor<ScheduleItem>()).first { $0.id == planL.id }
+        record(planLAfter?.planHasTime == true && planLAfter?.startMinute == 1290 && planLAfter?.endMinute == 1320, "update_plan 成功→新增时段(整组)")
+        // L6 保存失败注入→回滚
+        var opL6 = AssistantOperation(type: "update_plan")
+        opL6.targetID = planL.id.uuidString; opL6.start = "23:00"; opL6.end = "23:30"
+        let pL6 = try prepared(opL6, userText: "事务测试计划改到二十三点", schedules: try context.fetch(FetchDescriptor<ScheduleItem>()), now: now)
+        var threwL6 = false
+        do { _ = try AssistantActionStore.apply(pL6, userText: "事务测试计划改到二十三点", hasImage: false, context: context, now: now, commit: failingCommit) } catch { threwL6 = true }
+        try context.save()
+        let planL6 = try context.fetch(FetchDescriptor<ScheduleItem>()).first { $0.id == planL.id }
+        record(threwL6 && planL6?.startMinute == 1290, "update_plan 保存失败→DB 回滚")
     }
 }

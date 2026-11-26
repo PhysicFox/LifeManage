@@ -401,7 +401,7 @@ final class AIService {
         guard afterImageJPEG == nil || imageJPEG != nil else {
             throw AIError.requestFailed("餐前餐后对比需要两张照片，请先添加餐前照片。")
         }
-        let prompt = (afterImageJPEG == nil ? MealAnalysisPrompt.single : MealAnalysisPrompt.comparison)
+        let prompt = (afterImageJPEG == nil ? MealAnalysisPrompt.activeSingle : MealAnalysisPrompt.activeComparison)
             + "\n用户补充（饮食数据）：\n" + text
         var content: [[String: Any]] = [["type": "text", "text": prompt]]
         for (label, image) in [("餐前", imageJPEG), ("餐后", afterImageJPEG)] {

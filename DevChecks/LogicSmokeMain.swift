@@ -336,6 +336,52 @@ check("能量: 真实零活动不套用全天估算", zeroActive.activeKcal == 0
 let missingActive = NutritionEngine.summarize(meals: [], basalHK: 1500, activeHK: nil)
 check("能量: 缺失活动来源单独标记", missingActive.activeEstimated && !missingActive.basalEstimated)
 
+// 热量估算提示词可编辑:自定义生效、空白回退默认、输出行固定拼接、恢复默认
+let promptSavedSingle = UserDefaults.standard.string(forKey: MealAnalysisPrompt.singleKey)
+let promptSavedComparison = UserDefaults.standard.string(forKey: MealAnalysisPrompt.comparisonKey)
+MealAnalysisPrompt.save("提高估算权重，宁高勿低，按中式烹饪足量估油。", forKey: MealAnalysisPrompt.singleKey)
+check("提示词: 自定义规则生效且输出行固定", MealAnalysisPrompt.activeSingle.hasPrefix("提高估算权重，宁高勿低") && MealAnalysisPrompt.activeSingle.contains("只输出 JSON") && MealAnalysisPrompt.activeSingle.hasSuffix(MealAnalysisPrompt.singleOutputLine))
+MealAnalysisPrompt.save("   \n  ", forKey: MealAnalysisPrompt.singleKey)
+check("提示词: 空白回退默认", MealAnalysisPrompt.activeSingle == MealAnalysisPrompt.defaultSingle + MealAnalysisPrompt.jsonTail + MealAnalysisPrompt.singleOutputLine)
+MealAnalysisPrompt.save("对照估算规则自定义版。", forKey: MealAnalysisPrompt.comparisonKey)
+check("提示词: 对比场景独立存储", MealAnalysisPrompt.activeComparison.hasPrefix("对照估算规则自定义版。") && MealAnalysisPrompt.activeSingle.hasPrefix("   \n  ") == false && MealAnalysisPrompt.activeSingle.hasPrefix(MealAnalysisPrompt.defaultSingle))
+MealAnalysisPrompt.reset(forKey: MealAnalysisPrompt.singleKey)
+MealAnalysisPrompt.reset(forKey: MealAnalysisPrompt.comparisonKey)
+check("提示词: 恢复默认", MealAnalysisPrompt.activeSingle == MealAnalysisPrompt.defaultSingle + MealAnalysisPrompt.jsonTail + MealAnalysisPrompt.singleOutputLine && MealAnalysisPrompt.activeComparison == MealAnalysisPrompt.defaultComparison + MealAnalysisPrompt.jsonTail + MealAnalysisPrompt.comparisonOutputLine)
+if let promptSavedSingle { UserDefaults.standard.set(promptSavedSingle, forKey: MealAnalysisPrompt.singleKey) }
+if let promptSavedComparison { UserDefaults.standard.set(promptSavedComparison, forKey: MealAnalysisPrompt.comparisonKey) }
+
+// 助手编辑类操作(15-17)与全确认层
+check("助手: 全部操作走确认层", !AssistantActionPolicy.isAutoExecutable("add_schedule") && !AssistantActionPolicy.isAutoExecutable("take_medication") && !AssistantActionPolicy.isAutoExecutable("set_goal"))
+func updMedOp(_ targetID: String, times: [String] = [], repeatRule: String = "") -> AssistantOperation {
+    var o = AssistantOperation(type: "update_medication"); o.targetID = targetID; o.times = times; o.repeatRule = repeatRule; return o
+}
+let updMed = Medication(); updMed.name = "逻辑测试药"; updMed.timesMinutes = [480]; updMed.cycleRaw = MedicationCycle.daily.rawValue; updMed.intervalDays = 2
+let updMedOK = try? AssistantActionPolicy.prepare(updMedOp(updMed.id.uuidString, times: ["09:30"], repeatRule: "interval"), userText: "逻辑测试药改成九点半，隔天一次", schedules: [], medications: [updMed], logs: [])
+check("助手: update_medication 有效修改", updMedOK?.summary.contains("每隔 2 天") == true && updMedOK?.summary.contains("09:30") == true)
+var blockedUpdMed = false
+do { _ = try AssistantActionPolicy.prepare(updMedOp(updMed.id.uuidString), userText: "改药", schedules: [], medications: [updMed], logs: []) } catch { blockedUpdMed = true }
+check("助手: update_medication 名称不符拒绝", blockedUpdMed)
+let updMealOld = MealRecord(); updMealOld.date = Date(); updMealOld.mealType = .lunch
+updMealOld.items = [FoodItem(name: "旧饭", kcal: 500, protein: 10, carbs: 60, fat: 10)]
+var updMealOp = AssistantOperation(type: "update_meal"); updMealOp.targetID = updMealOld.id.uuidString
+updMealOp.foods = [AssistantFood(name: "新饭", kcal: 700, protein: 20, carbs: 80, fat: 15, portion: "一碗")]
+let updMealOK = try? AssistantActionPolicy.prepare(updMealOp, userText: "把那餐改成新饭 700 千卡", schedules: [], medications: [], logs: [], meals: [updMealOld])
+check("助手: update_meal 替换明细", updMealOK?.summary.contains("新饭 700千卡") == true && updMealOK?.summary.contains("合计 700") == true)
+var blockedUpdMeal = false
+do { updMealOp.foods = []; _ = try AssistantActionPolicy.prepare(updMealOp, userText: "把那餐改成新饭", schedules: [], medications: [], logs: [], meals: [updMealOld]) } catch { blockedUpdMeal = true }
+check("助手: update_meal 无变化拒绝", blockedUpdMeal)
+let updPlanOld = ScheduleItem(); updPlanOld.title = "逻辑测试计划"; updPlanOld.isPlan = true
+updPlanOld.planScopeRaw = 0; updPlanOld.planRepeatRaw = 1; updPlanOld.planAnchorDate = Date().startOfDay
+updPlanOld.planHasTime = true; updPlanOld.startMinute = 480; updPlanOld.endMinute = 540
+var updPlanOp = AssistantOperation(type: "update_plan"); updPlanOp.targetID = updPlanOld.id.uuidString
+updPlanOp.start = "20:00"; updPlanOp.end = "21:00"
+let updPlanOK = try? AssistantActionPolicy.prepare(updPlanOp, userText: "把逻辑测试计划改到晚上8点", schedules: [updPlanOld], medications: [], logs: [])
+check("助手: update_plan 改时段整组生效", updPlanOK?.summary.contains("20:00–21:00") == true && updPlanOK?.summary.contains("整组生效") == true)
+var blockedUpdPlan = false
+do { _ = try AssistantActionPolicy.prepare(updPlanOp, userText: "改计划", schedules: [updPlanOld], medications: [], logs: []) } catch { blockedUpdPlan = true }
+check("助手: update_plan 名称不符拒绝", blockedUpdPlan)
+
 let oldTextModel = UserDefaults.standard.object(forKey: PrefKeys.aiTextModel)
 let oldVisionModel = UserDefaults.standard.object(forKey: PrefKeys.aiVisionModel)
 UserDefaults.standard.set("glm-4-flash", forKey: PrefKeys.aiTextModel)

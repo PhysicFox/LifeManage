@@ -30,6 +30,8 @@ struct PreparedAssistantAction: Identifiable {
     var scheduleDeleteID: UUID? = nil
     var scheduleDeleteOccurrence = false   // true = 仅删指定一次(skipDates)；false = 删除整个条目
     var mealDeleteID: UUID? = nil
+    var mealUpdateID: UUID? = nil          // update_meal 的目标餐食
+    var planUpdateID: UUID? = nil          // update_plan 的目标计划条目
     var nutritionTargets: NutritionTargetDraft? = nil
     var goalRaw: Int? = nil
     var semesterStartDraft: Date? = nil
@@ -43,6 +45,7 @@ struct PreparedAssistantAction: Identifiable {
          planDraft: ScheduleItem? = nil, planCompletionDraft: PlanCompletion? = nil,
          mealDraft: MealRecord? = nil, medicationDraft: Medication? = nil,
          scheduleDeleteID: UUID? = nil, scheduleDeleteOccurrence: Bool = false, mealDeleteID: UUID? = nil,
+         mealUpdateID: UUID? = nil, planUpdateID: UUID? = nil,
          nutritionTargets: NutritionTargetDraft? = nil, goalRaw: Int? = nil,
          semesterStartDraft: Date? = nil, bmrDraft: BMRSourceDraft? = nil) {
         self.operation = operation; self.summary = summary; self.signature = signature
@@ -53,6 +56,7 @@ struct PreparedAssistantAction: Identifiable {
         self.planDraft = planDraft; self.planCompletionDraft = planCompletionDraft
         self.mealDraft = mealDraft; self.medicationDraft = medicationDraft
         self.scheduleDeleteID = scheduleDeleteID; self.scheduleDeleteOccurrence = scheduleDeleteOccurrence; self.mealDeleteID = mealDeleteID
+        self.mealUpdateID = mealUpdateID; self.planUpdateID = planUpdateID
         self.nutritionTargets = nutritionTargets; self.goalRaw = goalRaw
         self.semesterStartDraft = semesterStartDraft; self.bmrDraft = bmrDraft
     }
@@ -73,13 +77,9 @@ struct BMRSourceDraft {
 enum AssistantActionPolicy {
     static func compact(_ text: String) -> String { text.filter { !$0.isWhitespace }.lowercased() }
 
-    /// 自动执行层:新增/记录/设置类,低风险且可撤销或仅为追加。
-    /// update_/delete_ 属确认层:展示方案卡片,用户点确认后才执行。
-    static func isAutoExecutable(_ type: String) -> Bool {
-        ["add_schedule", "add_course", "add_plan", "complete_plan", "uncomplete_plan",
-         "add_meal", "add_medication", "take_medication", "skip_medication",
-         "set_nutrition_targets", "set_goal", "set_semester_start", "set_bmr_source"].contains(type)
-    }
+    /// 2026-11-04 用户决策:所有操作一律先出方案卡、确认后才执行,不再有直接执行的自动层。
+    /// 保留函数以兼容调用点;新增操作类型默认走确认层。
+    static func isAutoExecutable(_ type: String) -> Bool { false }
     static func isScheduleEdit(_ text: String) -> Bool {
         let text = compact(text)
         return ["改", "调整", "挪", "推迟", "提前", "移动", "换到"].contains(where: text.contains)
@@ -335,6 +335,102 @@ enum AssistantActionPolicy {
                 throw fail(matches.isEmpty ? "该日期该餐次没有匹配的饮食记录。" : "该日期同餐次有多条记录，请在饮食页手动删除。")
             }
             return PreparedAssistantAction(operation: op, summary: "删除饮食：\(meal.mealType.displayName) \(meal.date.asShortDateString) \(meal.totalKcal.kcalText) 千卡", signature: "del_meal|\(meal.id)|\(meal.date.timeIntervalSince1970)", originalDate: nil, start: nil, end: nil, title: "", location: "", medicationID: nil, mealDeleteID: meal.id)
+        }
+        if op.type == "update_medication" {
+            guard let id = UUID(uuidString: op.targetID), let med = medications.first(where: { $0.id == id }) else {
+                throw fail("修改用药需要 targetID(从用药列表原样取)。")
+            }
+            guard !med.name.isEmpty, text.contains(compact(med.name)) else { throw fail("请明确说出要修改的药名(与目标一致)，未修改。") }
+            let newTimes = op.times.isEmpty ? med.timesMinutes : op.times.compactMap { ParsedScheduleItem.minutes(from: $0) }
+            guard !newTimes.isEmpty else { throw fail("新的服药时点无效(HH:mm)，未修改。") }
+            let newName = (op.newTitle?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 } ?? med.name
+            let newDosage = op.dosage.isEmpty ? med.dosage : op.dosage.trimmingCharacters(in: .whitespacesAndNewlines)
+            let newNote = op.note.isEmpty ? med.note : op.note
+            var newCycle = med.cycleRaw, newWeekdays = med.weekdays, newInterval = med.intervalDays
+            switch op.repeatRule {
+            case "daily": newCycle = MedicationCycle.daily.rawValue; newWeekdays = []; newInterval = 2
+            case "weekly":
+                let wd = op.weekdays.filter { (1...7).contains($0) }
+                guard !wd.isEmpty else { throw fail("每周用药需要指定星期几，未修改。") }
+                newCycle = MedicationCycle.weekdays.rawValue; newWeekdays = wd.sorted(); newInterval = 2
+            case "interval": newCycle = MedicationCycle.interval.rawValue; newWeekdays = []; newInterval = max(op.intervalDays, 2)
+            case "": break
+            default: throw fail("用药周期须为 daily/weekly/interval，未修改。")
+            }
+            let changed = newName != med.name || newDosage != med.dosage || newNote != med.note
+                || newTimes != med.timesMinutes || newCycle != med.cycleRaw || newWeekdays != med.weekdays || newInterval != med.intervalDays
+            guard changed else { throw fail("与当前用药计划相同，无需修改。") }
+            let draft = Medication()
+            draft.name = newName; draft.dosage = newDosage; draft.timesMinutes = newTimes
+            draft.cycleRaw = newCycle; draft.weekdays = newWeekdays; draft.intervalDays = newInterval; draft.note = newNote
+            let summary = "修改用药：\(med.name)\n原：\(med.cycleText) \(med.timesText)\(med.dosage.isEmpty ? "" : " · \(med.dosage)")\n新：\(draft.cycleText) \(draft.timesText)\(draft.dosage.isEmpty ? "" : " · \(draft.dosage)")(整组生效)\n保存后将重新同步每日提醒。"
+            let signature = "upd_med|\(med.id)|\(med.timesMinutes)|\(med.cycleRaw)|\(med.weekdays)|\(med.intervalDays)|\(med.dosage)|\(draft.timesMinutes)|\(draft.cycleRaw)|\(draft.weekdays)|\(draft.intervalDays)|\(draft.dosage)|\(newName)"
+            return PreparedAssistantAction(operation: op, summary: summary, signature: signature, originalDate: nil, start: nil, end: nil, title: med.name, location: "", medicationID: med.id, medicationDraft: draft)
+        }
+        if op.type == "update_meal" {
+            guard let id = UUID(uuidString: op.targetID), let meal = meals.first(where: { $0.id == id }) else {
+                throw fail("修改饮食需要 targetID(从饮食记录原样取)。")
+            }
+            let cal = Calendar.current
+            let typeMap = ["breakfast": MealType.breakfast, "lunch": MealType.lunch, "dinner": MealType.dinner, "snack": MealType.snack]
+            let newType = typeMap[op.mealType.lowercased()] ?? meal.mealType
+            let newDate = op.date.isEmpty ? meal.date : (date(op.date) ?? meal.date)
+            let newItems: [FoodItem] = op.foods.isEmpty ? meal.items : op.foods.map { FoodItem(name: $0.name, portion: $0.portion, kcal: max(0, $0.kcal), protein: max(0, $0.protein), carbs: max(0, $0.carbs), fat: max(0, $0.fat)) }
+            guard !newItems.isEmpty else { throw fail("修改饮食需要有效的食物明细，未修改。") }
+            let fingerprint = { (items: [FoodItem]) in items.map { "\($0.name)|\($0.kcal)|\($0.protein)|\($0.carbs)|\($0.fat)" } }
+            let changed = newType != meal.mealType || !cal.isDate(newDate, inSameDayAs: meal.date) || fingerprint(newItems) != fingerprint(meal.items)
+            guard changed else { throw fail("与当前饮食记录相同，无需修改。") }
+            let draft = MealRecord()
+            draft.date = newDate; draft.mealType = newType; draft.items = newItems
+            let total = newItems.reduce(0.0) { $0 + $1.kcal }
+            let oldText = meal.items.map { "\($0.name) \($0.kcal.kcalText)千卡" }.joined(separator: "、")
+            let newText = newItems.map { "\($0.name) \($0.kcal.kcalText)千卡" }.joined(separator: "、")
+            let summary = "修改饮食：\(meal.mealType.displayName) \(meal.date.asShortDateString)\n原：\(oldText.isEmpty ? "待补充摄入" : oldText)\n新：\(newType.displayName) \(newDate.asShortDateString)\n\(newText)\n合计 \(total.kcalText) 千卡"
+            return PreparedAssistantAction(operation: op, summary: summary, signature: "upd_meal|\(meal.id)|\(meal.itemsData as Any)|\(newType.rawValue)|\(newDate.timeIntervalSince1970)", originalDate: nil, start: nil, end: nil, title: "", location: "", medicationID: nil, mealDraft: draft, mealUpdateID: meal.id)
+        }
+        if op.type == "update_plan" {
+            guard let id = UUID(uuidString: op.targetID), let plan = schedules.first(where: { $0.id == id && $0.isPlan }) else {
+                throw fail("修改计划需要 targetID(从计划列表原样取)。")
+            }
+            let newName = (op.newTitle?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 }
+            guard text.contains(compact(plan.title)) || (newName.map { text.contains(compact($0)) } == true) else {
+                throw fail("请明确说出要修改的计划名称，未修改。")
+            }
+            let rule = ["once", "daily", "weekly"].contains(op.repeatRule) ? op.repeatRule : ""
+            var newRepeat = plan.planRepeatRaw, newWeekdays = plan.planWeekdays
+            if rule == "daily" { newRepeat = 1; newWeekdays = [] }
+            else if rule == "weekly" {
+                let wd = op.weekdays.filter { (1...7).contains($0) }
+                guard !wd.isEmpty else { throw fail("每周计划需要指定星期几，未修改。") }
+                newRepeat = 2; newWeekdays = wd.sorted()
+            } else if rule == "once" { newRepeat = 0; newWeekdays = [] }
+            let from = ParsedScheduleItem.minutes(from: op.start) ?? plan.startMinute
+            let to = ParsedScheduleItem.minutes(from: op.end) ?? plan.endMinute
+            var newHasTime = plan.planHasTime
+            if !op.start.isEmpty || !op.end.isEmpty {
+                guard from >= 0, to > from, to < 1440 else { throw fail("新的计划时间无效(结束须晚于开始)，未修改。") }
+                newHasTime = true
+            }
+            let newTitle = newName ?? plan.title
+            let newNote = op.note.isEmpty ? plan.note : op.note
+            let changed = newTitle != plan.title || newNote != plan.note || newRepeat != plan.planRepeatRaw || newWeekdays != plan.planWeekdays
+                || newHasTime != plan.planHasTime || (newHasTime && (from != plan.startMinute || to != plan.endMinute))
+            guard changed else { throw fail("与当前计划相同，无需修改。") }
+            let draft = ScheduleItem()
+            draft.title = newTitle; draft.note = newNote
+            draft.isPlan = true; draft.planScopeRaw = plan.planScopeRaw
+            draft.planRepeatRaw = newRepeat; draft.planWeekdays = newWeekdays; draft.planHasTime = newHasTime
+            if newHasTime {
+                draft.startMinute = from; draft.endMinute = to
+                let anchor = plan.planAnchorDate ?? now.startOfDay
+                draft.eventStart = Calendar.current.date(bySettingHour: from / 60, minute: from % 60, second: 0, of: anchor) ?? anchor
+                draft.eventEnd = Calendar.current.date(bySettingHour: to / 60, minute: to % 60, second: 0, of: anchor) ?? anchor
+            }
+            let ruleText = newRepeat == 1 ? "每天" : (newRepeat == 2 ? "每周" + newWeekdays.map(AppFormat.weekdayName).joined(separator: "、") : "单次")
+            let timeText = newHasTime ? " \(String(format: "%02d:%02d", from / 60, from % 60))–\(String(format: "%02d:%02d", to / 60, to % 60))" : ""
+            let summary = "修改计划：\(plan.title)\n原：\(PlannerEngine.description(plan))\n新：\(ruleText)\(timeText)\(newTitle == plan.title ? "" : "\n名称改为：\(newTitle)")\n整组生效：该计划的所有重复安排都会更新。"
+            let signature = "upd_plan|\(plan.id)|\(plan.title)|\(plan.planRepeatRaw)|\(plan.planWeekdays)|\(plan.startMinute)|\(plan.endMinute)|\(newTitle)|\(newRepeat)|\(newWeekdays)|\(newHasTime)|\(from)|\(to)|\(newNote)"
+            return PreparedAssistantAction(operation: op, summary: summary, signature: signature, originalDate: nil, start: nil, end: nil, title: newTitle, location: plan.location, medicationID: nil, planDraft: draft, planUpdateID: plan.id)
         }
         if op.type == "delete_schedule" {
             guard isScheduleDelete(userText) else { throw fail("本轮没有明确的删除日程要求，未删除。") }

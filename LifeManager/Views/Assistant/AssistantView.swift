@@ -78,7 +78,7 @@ struct AssistantView: View {
                                     Label("待核对，尚未执行", systemImage: "checklist").font(.subheadline.bold())
                                     Text(action.summary).font(.subheadline).textSelection(.enabled)
                                     HStack {
-                                        Button(action.operation.type == "update_schedule" ? "确认修改日程" : (action.operation.type == "add_schedule" ? "确认新增日程" : "确认记录服药")) { confirm(action) }
+                                        Button(Self.confirmLabel(action.operation.type)) { confirm(action) }
                                             .buttonStyle(.borderedProminent).disabled(waiting)
                                         Button("取消此操作", role: .cancel) {
                                             pendingActions.removeAll { $0.id == action.id }
@@ -357,6 +357,31 @@ struct AssistantView: View {
         }
 
         let weekday = AppFormat.weekdayName(today.mondayBasedWeekday)
+
+        // 可修改的用药计划(含 targetID)
+        let medTargets: [String] = medications.map { med in
+            let object: [String: Any] = ["id": med.id.uuidString, "name": med.name, "dosage": med.dosage,
+                "times": med.sortedTimes.map { $0.asClockText }, "cycle": med.cycleText,
+                "weekdays": med.weekdays, "intervalDays": med.intervalDays]
+            return (try? JSONSerialization.data(withJSONObject: object)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        }
+        // 可修改的计划本条目(含 targetID)
+        let planTargets: [String] = scheduleItems.filter { $0.isPlan }.prefix(60).map { item in
+            let object: [String: Any] = ["id": item.id.uuidString, "title": item.title,
+                "repeat": PlannerEngine.description(item), "hasTime": item.planHasTime,
+                "start": item.planHasTime ? String(format: "%02d:%02d", item.startMinute / 60, item.startMinute % 60) : "",
+                "end": item.planHasTime ? String(format: "%02d:%02d", item.endMinute / 60, item.endMinute % 60) : "",
+                "note": item.note]
+            return (try? JSONSerialization.data(withJSONObject: object)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        }
+        // 今天与昨天的饮食记录(含 targetID)
+        let mealTargets: [String] = meals.filter { cal.isDateInToday($0.date) || cal.isDate($0.date, equalTo: today.addingDays(-1), toGranularity: .day) }.map { meal in
+            let object: [String: Any] = ["id": meal.id.uuidString, "mealType": meal.mealType.rawValue,
+                "date": fmt.string(from: meal.date), "time": meal.date.asTimeString,
+                "items": meal.items.map { ["name": $0.name, "kcal": $0.kcal, "portion": $0.portion] }]
+            return (try? JSONSerialization.data(withJSONObject: object)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        }
+
         return AssistantContextInput(
             todayLine: "\(fmt.string(from: today)) \(weekday)",
             scheduleLines: scheduleLines,
@@ -373,7 +398,10 @@ struct AssistantView: View {
             planLines: planLines,
             mealLines: mealLines,
             targetLines: targetLines,
-            semesterLine: semesterLine
+            semesterLine: semesterLine,
+            medTargets: medTargets,
+            planTargets: planTargets,
+            mealTargets: mealTargets
         )
     }
 
@@ -381,6 +409,30 @@ struct AssistantView: View {
         let cal = Calendar.current
         let logs = medLogsCache.filter { $0.medicationID == med.id && cal.isDateInToday($0.scheduledAt) }
         return logs.map { "\($0.scheduledAt.asTimeString)\($0.taken ? "已服" : "跳过")" }.joined(separator: ",")
+    }
+
+    /// 方案卡确认按钮文案：按操作类型区分，未覆盖类型给通用文案。
+    static func confirmLabel(_ type: String) -> String {
+        switch type {
+        case "add_schedule": return "确认新增日程"
+        case "update_schedule": return "确认修改日程"
+        case "delete_schedule": return "确认删除日程"
+        case "add_course": return "确认新增课程"
+        case "add_plan": return "确认新增计划"
+        case "update_plan": return "确认修改计划"
+        case "complete_plan": return "确认标记完成"
+        case "uncomplete_plan": return "确认取消完成"
+        case "add_medication": return "确认新增用药"
+        case "update_medication": return "确认修改用药"
+        case "delete_medication": return "确认删除用药"
+        case "take_medication": return "确认记录已服"
+        case "skip_medication": return "确认记录跳过"
+        case "add_meal": return "确认新增饮食"
+        case "update_meal": return "确认修改饮食"
+        case "delete_meal": return "确认删除饮食"
+        case "set_nutrition_targets", "set_goal", "set_semester_start", "set_bmr_source": return "确认修改设置"
+        default: return "确认执行"
+        }
     }
 
     /// 用药确认记录的轻量缓存(执行/展示用)
@@ -401,19 +453,15 @@ extension AssistantView {
             do {
                 let action = try AssistantActionPolicy.prepare(operation, userText: userText, schedules: scheduleItems,
                     medications: medications, logs: allLogs, meals: meals, planCompletions: planCompletions, hasImage: hasImage)
-                if AssistantActionPolicy.isAutoExecutable(operation.type) {
-                    // 自动执行层:追加/记录/设置类直接写入并回显回执
-                    if accepted.contains(where: { $0.signature == action.signature }) { continue }
-                    let receipt = try AssistantActionStore.apply(action, userText: userText, hasImage: hasImage, context: context)
-                    appendMessage(AssistantChatMessage(role: .system, text: receipt, image: nil))
-                } else if !accepted.contains(where: { $0.signature == action.signature && $0.summary == action.summary }) {
+                // 全部操作一律先出方案卡,确认后才执行(2026-11-04 用户决策)
+                if !accepted.contains(where: { $0.signature == action.signature && $0.summary == action.summary }) {
                     accepted.append(action)
                 }
             } catch { reasons.append(error.localizedDescription) }
         }
         pendingActions = accepted
         if !accepted.isEmpty {
-            appendMessage(AssistantChatMessage(role: .assistant, text: "已生成 \(accepted.count) 项待核对方案，尚未写入。请确认具体对象和时间。", image: nil))
+            appendMessage(AssistantChatMessage(role: .assistant, text: "已生成 \(accepted.count) 项待核对方案，尚未写入。请逐项确认或取消。", image: nil))
         } else if !reply.operations.isEmpty {
             appendMessage(AssistantChatMessage(role: .system, text: "本轮未执行任何操作。\n" + Array(Set(reasons)).sorted().joined(separator: "\n"), image: nil))
         } else if AssistantActionPolicy.isScheduleEdit(userText) {
